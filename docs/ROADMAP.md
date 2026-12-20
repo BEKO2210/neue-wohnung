@@ -25,3 +25,5 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 - Fotos klären Fensterhöhen: Alia hat hohe Souterrain-Fenster. Geschätzte Werte im Datensatz mit `geschaetzt: true` markieren, damit sie orange bleiben.
 - Raumlage erst über den Flur festlegen. Bis dahin liegen die Räume nebeneinander, ohne Behauptung zur echten Lage.
 - Wände als Gehrungs-Prismen bauen (Außenkontur um Wandstärke versetzt), nicht als einzelne Quader: Quader lassen an Außenecken Lücken und überlappen an Innenecken.
+- Fenster über der Schnitthöhe (1,20 m) verschwinden sonst. Darum zeigt jetzt ein blauer Fensterbalken auf der Schnittkante jedes Fenster.
+- Flache Pfeiler/Vorsprünge (Tiefe < Wandstärke) nicht als Umriss-Ecke modellieren, sondern als Objekt `pfeiler`, sonst überlagern sich die Wandstücke.
