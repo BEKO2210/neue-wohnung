@@ -73,6 +73,32 @@ window.WOHNUNG = {
         { typ: "pfeiler", name: "Pfeiler", wand: 0, abstand: 125, breite: 43, tiefe: 10 },
       ],
     },
+    {
+      id: "amir",
+      name: "Amir",
+      quelle: ["docs/skizze-amir.jpg", "docs/foto-amir-1.jpg"],
+      hoehe: null,
+      bodenfarbe: "#dcd9d2", // Fliesen (Foto)
+      ursprung: [960, 0], // Lage noch unbekannt → vorläufig rechts neben Alia, bis der Flur da ist
+      ecken: [
+        [0, 0],     // A  oben links (Fensterwand)
+        [272, 0],   // B  oben rechts
+        [272, 272], // C  unten rechts
+        [0, 272],   // D  unten links
+      ],
+      // Wand 0 A→B Fensterwand · 1 B→C 272 · 2 C→D 272 Türwand · 3 D→A links
+      // Fensterwand: 36 Vorsprung | 58 | 100 Fenster | 82 = 276, Türwand aber 272 → Fenster ab rechter Ecke gesetzt (82), links davon 54.
+      geschaetzteWaende: [0, 3],
+      oeffnungen: [
+        { typ: "fenster", name: "Fenster", wand: 0, abstand: 90, breite: 100, hoehe: 125, bruestung: 95, geschaetzt: true },
+        // 44 von links, 97 breit; Anschlag rechts (Blatt steht in der Skizze rechts), öffnet nach innen
+        { typ: "tuer", name: "Tür", wand: 2, abstand: 131, breite: 97, hoehe: null, oeffnet: "innen", anschlag: "anfang" },
+      ],
+      objekte: [
+        { typ: "pfeiler", name: "Vorsprung", wand: 0, abstand: 0, breite: 36, tiefe: 16 },
+        { typ: "heizung", name: "Heizung", wand: 0, abstand: 96, breite: 88, hoehe: 60, tiefe: 10, ueberBoden: 12, annahme: true },
+      ],
+    },
   ],
 
   moebel: [], // Grundausstattung: [name, breite, tiefe, höhe, x, y, drehung°, farbe]
@@ -87,6 +113,10 @@ window.WOHNUNG = {
     "Alia: Raumhöhe",
     "Alia: rechts vom Pfeiler bis zur Ecke messen (rechnerisch 177, Teilmaße ergaben 181)",
     "Alia: beide Fenster – Höhe + Brüstung",
-    "Lage von Alia zum Wohnzimmer → kommt mit dem Flur",
+    "Amir: Raumhöhe",
+    "Amir: Fensterwand 36 + 58 + 100 + 82 = 276, Türwand 272 → Breite oben nachmessen",
+    "Amir: linke Wand (angenommen 272 wie rechts)",
+    "Amir: Fenster – Höhe + Brüstung; Heizung – Breite, Höhe",
+    "Lage von Alia und Amir zum Wohnzimmer → kommt mit dem Flur",
   ],
 };
