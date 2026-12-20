@@ -1,0 +1,22 @@
+# Neue Wohnung – Roadmap
+
+Online: https://beko2210.github.io/neue-wohnung/ · lokal: `index.html` (braucht Internet für three.js vom CDN).
+Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fensterwand).
+
+## Kompass
+1. Alle Räume aufnehmen (Skizze + Fotos je Raum).
+2. Offene Maße nachmessen (Liste in `wohnung.js → offen`).
+3. Räume über Wandstärke/Flur aneinanderlegen (`ursprung` je Raum).
+4. Möbel einsetzen (Maße der eigenen Möbel). Editor steht: Vorlagen, eigene Maße, Ziehen, Drehen, Link teilen.
+
+## Räume
+- [x] Wohnzimmer – 12,6 m², L-Form, Skizze + 2 Fotos (2026-12-20)
+- [ ] Weitere Räume
+
+## Abnahmekriterien
+- Jeder Raum: Wände schließen ohne Lücke (Summe gegenüberliegender Seiten ±2 cm).
+- Kein Wert ohne Kennzeichnung: gemessen = blau, angenommen = orange.
+
+## Genom (Gelerntes, wird nie gelöscht)
+- Skizzen-Teilmaße an einer Wand sind Wand | Fenster | Wand, nicht automatisch mehrere Fenster → Fotos zum Gegenprüfen anfordern (Wohnzimmer: „1,25 / 1,25“ war Wand + ein Fenster).
+- Kleine Summenfehler (2 cm) offen ausweisen statt stillschweigend glätten.
