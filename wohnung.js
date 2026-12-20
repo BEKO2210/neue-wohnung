@@ -105,7 +105,7 @@ window.WOHNUNG = {
     {
       id: "flur",
       name: "Flur",
-      quelle: ["docs/skizze-flur.jpg"],
+      quelle: ["docs/skizze-flur.jpg", "docs/foto-flur-1.jpg"],
       hoehe: null,
       ursprung: [0, 0],
       // ALLES GESCHÄTZT aus der Skizze, Maßstab über die 97-cm-Türen (≈ 1,5 px/cm). Nachmessen siehe "offen".
