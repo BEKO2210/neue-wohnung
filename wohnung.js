@@ -52,27 +52,28 @@ window.WOHNUNG = {
       ursprung: [500, 0], // Lage noch unbekannt → vorläufig 1,15 m östlich vom Wohnzimmer, bis der Flur da ist
       ecken: [
         [0, 0],     // A  oben links (Fensterwand)
-        [123, 0],   // B  Pfeiler-Anfang
-        [123, 15],  // C  Pfeiler springt vor (Tiefe 15 = Annahme)
-        [166, 15],  // D  Pfeiler 43 breit
-        [166, 0],   // E
-        [347, 0],   // F  oben rechts
-        [347, 262], // G  unten rechts
-        [0, 262],   // H  unten links (Höhe links = Annahme wie rechts)
+        [125, 0],   // B  Pfeiler-Anfang (Nachmessung 1,25)
+        [125, 10],  // C  Pfeiler springt 10 cm vor
+        [168, 10],  // D  Pfeiler 43 breit
+        [168, 0],   // E
+        [345, 0],   // F  oben rechts (Raumbreite nachgemessen 345)
+        [345, 262], // G  unten rechts
+        [0, 262],   // H  unten links (2,62 bestätigt)
       ],
-      // Wand 0 A→B 123 · 1 B→C Pfeiler · 2 C→D 43 · 3 D→E Pfeiler · 4 E→F 181 (26 | 123 | 32)
-      // 5 F→G 262 · 6 G→H Türwand (gemessen 116 | 97 | 130 = 343, oben 347) · 7 H→A
-      geschaetzteWaende: [1, 3, 6, 7],
+      // Wand 0 A→B 125 · 1 B→C 10 · 2 C→D 43 · 3 D→E 10 · 4 E→F 177 · 5 F→G 262 · 6 G→H 345 Türwand · 7 H→A 262
+      // Wand 4 ergibt sich aus 345 − 125 − 43 = 177; Teilmaße 26 | 123 | 32 ergaben 181 → Rest neben Fenster 28.
+      geschaetzteWaende: [4],
       oeffnungen: [
-        // Skizze: 6 | 78 Fenster | 42 = 126, Gesamtmaß aber 1,23 → Fenster ab 6, Rest 39.
         // Fotos: beide Fenster sitzen hoch (Souterrain), Höhe/Brüstung geschätzt.
         { typ: "fenster", name: "Fenster klein", wand: 0, abstand: 6, breite: 78, hoehe: 55, bruestung: 150, geschaetzt: true },
         { typ: "fenster", name: "Fenster", wand: 4, abstand: 26, breite: 123, hoehe: 60, bruestung: 150, geschaetzt: true },
-        { typ: "tuer", name: "Tür", wand: 6, abstand: 120, breite: 97, hoehe: null,
+        // Gemessen 116 | 97 | 130 = 343, Wand 345 → rechter Rest 118.
+        { typ: "tuer", name: "Tür", wand: 6, abstand: 118, breite: 97, hoehe: null,
           oeffnet: "innen", anschlag: "ende" }, // Anschlag links (vom Flur aus)
       ],
       objekte: [
-        { typ: "heizung", name: "Heizung", wand: 0, abstand: 20, breite: 50, hoehe: 75, tiefe: 10, ueberBoden: 12, annahme: true },
+        // Gemessen: 50 lang, 18 aus der Wand, 1 m hoch. Lage unter dem kleinen Fenster und Abstand zum Boden geschätzt.
+        { typ: "heizung", name: "Heizung 50×100", wand: 0, abstand: 20, breite: 50, hoehe: 100, tiefe: 18, ueberBoden: 10 },
       ],
     },
   ],
@@ -87,12 +88,8 @@ window.WOHNUNG = {
     "Wohnzimmer: 2,60 + 1,27 = 3,87, Fensterwand aber 3,85 → eine Seite nachmessen",
     "Wandstärke (in der Türlaibung messen)",
     "Alia: Raumhöhe",
-    "Alia: Pfeiler – wie weit springt er vor? (angenommen 15 cm)",
-    "Alia: Fensterwand oben 123 + 43 + 181 = 347, Türwand unten 130 + 97 + 116 = 343 → eine Seite nachmessen",
-    "Alia: links 6 + 78 + 42 = 126, Gesamtmaß aber 1,23",
-    "Alia: linke Wand (angenommen 2,62 wie rechts)",
+    "Alia: rechts vom Pfeiler bis zur Ecke messen (rechnerisch 177, Teilmaße ergaben 181)",
     "Alia: beide Fenster – Höhe + Brüstung",
-    "Alia: Heizung – Breite, Höhe",
     "Lage von Alia zum Wohnzimmer → kommt mit dem Flur",
   ],
 };

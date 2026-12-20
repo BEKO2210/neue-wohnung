@@ -11,7 +11,7 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 
 ## Räume
 - [x] Wohnzimmer – 12,6 m², L-Form, Skizze + 2 Fotos (2026-12-20)
-- [x] Alia – 9,0 m², Pfeiler an der Fensterwand, hohe Fenster, Skizze + 3 Fotos (2026-12-20); Lage noch offen
+- [x] Alia – 9,0 m², 345 × 262, Pfeiler 43 × 10 an der Fensterwand, Heizung 50 × 100 × 18 gemessen, hohe Fenster, Skizze + 3 Fotos (2026-12-20); Lage noch offen
 - [ ] Flur (verbindet alles, braucht Wandstärke)
 - [ ] Weitere Räume
 
