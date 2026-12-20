@@ -14,7 +14,8 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 - [x] Alia – 9,0 m², 345 × 262, Pfeiler 43 × 10 an der Fensterwand, Heizung 50 × 100 × 18 gemessen, hohe Fenster, Skizze + 3 Fotos (2026-12-20); Lage noch offen
 - [ ] Flur – Skizze ohne Maße da (docs/skizze-flur.jpg): Türen WC, Alia, Wohnzimmer, Amir, Küche. Maße fehlen
 - [x] Amir – 7,3 m², Vorsprung 36 × 16, Fliesen (2026-12-20)
-- [ ] WC, Küche
+- [x] Küche – Küchenzeile 160 × 60, 3 Schränke, Spüle links, Kochfeld 2 Platten rechts (2026-12-20)
+- [ ] WC – fehlt komplett
 - [ ] Weitere Räume
 
 ## Abnahmekriterien
@@ -33,3 +34,5 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 - Touch: Möbel antippen = auswählen, ziehen nur am ausgewählten Möbel ab 8 px. OrbitControls muss jeden Pointer sehen, sonst gehen Zwei-Finger-Gesten kaputt (Fund von Codex).
 - Räume nicht nach Belag einfärben: Belkis will einen einheitlichen Boden in allen Räumen.
 - Lage der Räume aus der Flur-Skizze: Türanschläge und Fensterseite gegenprüfen (Wohnzimmer und Amir 90° gedreht, Fenster beide nach Osten). Amir und Wohnzimmer liegen Wand an Wand (Belkis).
+- Möbel als echte Formen (Ecksofa L, Sofa mit Lehne, Bett mit Matratze, runde Teppiche/Tische) statt Klötzen. Katalog nach Räumen sortiert; Form und Seite stehen mit im Link.
+- Küche = Küchenzeile 160 × 60 in der Einbuchtung im Flur (Belkis), fest eingebaut als Objekt `kueche`.

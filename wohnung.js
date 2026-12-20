@@ -121,19 +121,22 @@ window.WOHNUNG = {
         [330, 205], // 8  linke Gangwand (Doppellinie in der Skizze)
         [349, 205], // 9  Mauerstück
         [349, 163], // 10
-        [230, 163], // 11
-        [230, 220], // 12 Übergang Küche
-        [0, 220],   // 13 linke Wand unten
+        [160, 163], // 11 Einbuchtung Küche, so breit wie die Küchenzeile (160, gemessen)
+        [160, 280], // 12
+        [0, 280],   // 13 Rückwand Küche
       ],
-      geschaetzteWaende: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+      // Wand 12 = Rückwand der Küchenzeile (160, gemessen). Übrige Wände aus der Skizze geschätzt.
+      geschaetzteWaende: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13],
       oeffnungen: [
         { typ: "tuer", name: "WC", wand: 0, abstand: 5, breite: 80, hoehe: null, oeffnet: "aussen", anschlag: "ende", geschaetzt: true },
         { typ: "durchgang", name: "Alia", wand: 0, abstand: 330, breite: 97 },
         { typ: "durchgang", name: "Wohnzimmer", wand: 1, abstand: 30, breite: 97 },
         { typ: "durchgang", name: "Amir", wand: 5, abstand: 11, breite: 97 },
-        { typ: "durchgang", name: "Küche", wand: 12, abstand: 0, breite: 230 },
       ],
-      objekte: [],
+      objekte: [
+        // Küchenzeile in der Einbuchtung: 160 lang, 60 tief, 3 Schränke. Von vorn gesehen links Spüle, rechts Kochfeld mit 2 Platten.
+        { typ: "kueche", name: "Küche", wand: 12, abstand: 0, breite: 160, tiefe: 60, module: 3, spuele: "links", kochfeld: "rechts" },
+      ],
     },
   ],
 
@@ -161,7 +164,7 @@ window.WOHNUNG = {
     "Flur F: Gang zu Amir – Breite, Länge, Abstand Vorsprung bis Amir-Tür",
     "Flur G: Mauerstück zwischen Küche und Gang – Breite und Tiefe",
     "Flur H: Doppellinie links im Gang – Wohnungstür, Schrank oder Garderobe? Breite",
-    "Küche: offen zum Flur oder eigene Tür? Wände rundherum",
+    "Küche: wie tief ist die Einbuchtung (von der Küchenfront bis zum Flur)?",
     "WC: Wände rundherum, Tür geht nach innen oder außen auf?",
   ],
 };

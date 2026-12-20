@@ -73,6 +73,9 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
   .kachel i { width:26px; height:18px; border-radius:4px; border:2px solid #0003; display:block; }
   .kachel small { color:var(--muted); font-size:11.5px; }
+  .sprung { display:flex; gap:6px; overflow-x:auto; padding:2px 0 6px; scrollbar-width:none; position:sticky; top:0; background:var(--flaeche); z-index:1; }
+  .chip.klein { min-height:34px; padding:5px 12px; font-size:13.5px; box-shadow:none; }
+  #vorlagen h3 { scroll-margin-top:48px; }
   h3 { font-size:14px; margin:16px 0 8px; color:var(--muted); font-weight:600; }
   .felder { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
   .felder label { font-size:12.5px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
@@ -145,7 +148,7 @@
   <header><h2>Möbel hinzufügen</h2><button class="zu" data-zu aria-label="Schließen">×</button></header>
   <div class="inhalt">
     <p class="hint" id="b-moebel-ziel"></p>
-    <div class="kacheln" id="vorlagen"></div>
+    <div id="vorlagen"></div>
     <h3>Eigenes Möbel (Maße in cm)</h3>
     <form id="neu" class="felder">
       <label class="breit">Name<input type="text" id="n-name" value="Möbel" enterkeyhint="done"></label>
@@ -169,6 +172,7 @@
       <label>Drehung °<input type="number" inputmode="numeric" id="a-rot" step="15"></label>
       <label class="breit" style="grid-column:span 2">Farbe<input type="color" id="a-farbe"></label>
     </div>
+    <button class="knopf zweit" id="a-seite" hidden>Ecke auf die andere Seite</button>
     <button class="knopf" data-zu>Fertig</button>
   </div>
 </section>
@@ -243,6 +247,12 @@ const mat = {
   heizung: new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.5 }),
   linie: new THREE.LineBasicMaterial({ color: 0x555555 }),
   fensterSchnitt: new THREE.MeshStandardMaterial({ color: 0x4f8fe0, roughness: 0.4 }),
+  front: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.5 }),
+  sockel: new THREE.MeshStandardMaterial({ color: 0x9a948a, roughness: 0.8 }),
+  platte: new THREE.MeshStandardMaterial({ color: 0x8b8579, roughness: 0.45 }),
+  spuele: new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.6 }),
+  kochfeld: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 }),
+  platteHeiss: new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.4 }),
 };
 const fensterSymbole = [];
 for (const k of ['wand', 'glas', 'tuer']) { mat[k].clippingPlanes = schnitt; mat[k].side = THREE.DoubleSide; }
@@ -381,6 +391,25 @@ W.raeume.forEach((r, ri) => {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = uy, ny = -ux;
     const s = ob.abstand + ob.breite / 2;
+    if (ob.typ === 'kueche') {
+      // Küchenzeile an der Wand: Unterschränke, Arbeitsplatte, Spüle, Kochfeld. "links" = von vorn gesehen = Wandanfang
+      const w = -Math.atan2(uy, ux), tief = ob.tiefe, n = ob.module || 3, modul = ob.breite / n;
+      const an = (s2, d, hh) => v3(a[0] + ux * s2 - nx * d, a[1] + uy * s2 - ny * d, hh);
+      box(ob.breite, 10, tief - 6, an(ob.abstand + ob.breite / 2, (tief - 6) / 2, 5), w, mat.sockel);
+      for (let k = 0; k < n; k++) box(modul - 1, 76, tief - 2, an(ob.abstand + modul * (k + 0.5), (tief - 2) / 2, 10 + 38), w, mat.front);
+      box(ob.breite, 4, tief + 2, an(ob.abstand + ob.breite / 2, (tief + 2) / 2, 88), w, mat.platte);
+      const spuele = ob.spuele === 'rechts' ? n - 1 : 0, herd = ob.kochfeld === 'links' ? 0 : n - 1;
+      box(Math.min(45, modul - 10), 2, 38, an(ob.abstand + modul * (spuele + 0.5), tief / 2 + 2, 90.5), w, mat.spuele);
+      box(4, 25, 4, an(ob.abstand + modul * (spuele + 0.5), 6, 102), w, mat.spuele);
+      box(Math.min(50, modul - 4), 1, 48, an(ob.abstand + modul * (herd + 0.5), tief / 2, 90.5), w, mat.kochfeld);
+      for (const dz of [-12, 12]) {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.004, 32), mat.platteHeiss);
+        ring.position.copy(an(ob.abstand + modul * (herd + 0.5), tief / 2 + dz, 91.2));
+        scene.add(ring);
+      }
+      mlabel(`${ob.name} ${ob.breite} × ${ob.tiefe}`, an(ob.abstand + ob.breite / 2, tief + 25, 2), !!ob.annahme);
+      continue;
+    }
     if (ob.typ === 'pfeiler') {
       const n = -ob.tiefe / 2;
       box(ob.breite, H.v, ob.tiefe, v3(a[0] + ux * s + nx * n, a[1] + uy * s + ny * n, H.v / 2), -Math.atan2(uy, ux), mat.wand);
@@ -457,7 +486,7 @@ function fokussieren(idx, sanft = true) {
 let flug = null; // weicher Kameraflug
 function kamera(sanft = true) {
   // Rand für die Maße außen an den Wänden mit einplanen
-  const b = (fokus === null ? alle : raumInfo[fokus].box).clone().expandByScalar(masseAn && fokus !== null ? 0.7 : 0.2);
+  const b = (fokus === null ? alle : raumInfo[fokus].box).clone().expandByScalar(masseAn && fokus !== null && ansichtJetzt === 'oben' ? 0.7 : 0.15);
   const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
   const oben = ansichtJetzt === 'oben';
   camera.fov = oben ? 30 : 45;
@@ -471,7 +500,7 @@ function kamera(sanft = true) {
     d = Math.max((s.z / 2) / Math.tan(v / 2), (s.x / 2) / Math.tan(h / 2)) * 1.05;
   } else {
     const r = Math.hypot(s.x, s.z) / 2;
-    d = (r / Math.sin(Math.min(v, h) / 2)) * 1.25;
+    d = (r / Math.sin(Math.min(v, h) / 2)) * (fokus === null ? 1.1 : 0.9);
   }
   const richtung = oben ? new THREE.Vector3(0, 1, 0.0001) : new THREE.Vector3(-0.32, 0.78, 0.72).normalize();
   const ziel = new THREE.Vector3(c.x, 0, c.z);
@@ -536,19 +565,72 @@ function toast(t, aktion) {
 function tipp(t) { $('tipp').textContent = t; $('tipp').hidden = !t || !$('werkzeug').hidden; }
 
 // ---------- Möbel ----------
-const VORLAGEN = [
-  ['Sofa', 220, 95, 85, '#6b7a8f'], ['Ecksofa', 260, 180, 85, '#6b7a8f'], ['Sessel', 85, 85, 90, '#8f7a6b'],
-  ['Couchtisch', 110, 60, 45, '#9c7b55'], ['TV-Board', 180, 40, 50, '#5b4a3a'], ['Regal', 80, 35, 190, '#b89b72'],
-  ['Esstisch', 140, 80, 75, '#9c7b55'], ['Stuhl', 45, 50, 90, '#555555'], ['Schreibtisch', 140, 70, 75, '#a08060'],
-  ['Bett 90', 90, 200, 45, '#d9d2c5'], ['Bett 140', 140, 200, 45, '#d9d2c5'], ['Bett 160', 160, 200, 45, '#d9d2c5'],
-  ['Kleiderschrank', 200, 60, 220, '#e8e4dc'], ['Kommode', 100, 45, 85, '#b89b72'], ['Nachttisch', 45, 40, 50, '#b89b72'],
-  ['Teppich', 160, 230, 1, '#9aa5a0'], ['Pflanze', 40, 40, 120, '#4f7a4a'],
+// Formen: box, rund, sofa, ecksofa (seite links/rechts), sessel, bett, tisch, rundtisch, stuhl, schrank, teppich, rundteppich, pflanze, lampe
+const KATALOG = [
+  ['Wohnen', [
+    { name: 'Sofa 2-Sitzer', form: 'sofa', b: 160, t: 90, h: 85, farbe: '#6b7a8f' },
+    { name: 'Sofa 3-Sitzer', form: 'sofa', b: 220, t: 95, h: 85, farbe: '#6b7a8f' },
+    { name: 'Ecksofa links', form: 'ecksofa', seite: 'links', b: 260, t: 180, h: 85, farbe: '#6b7a8f' },
+    { name: 'Ecksofa rechts', form: 'ecksofa', seite: 'rechts', b: 260, t: 180, h: 85, farbe: '#6b7a8f' },
+    { name: 'Ecksofa groß', form: 'ecksofa', seite: 'rechts', b: 300, t: 220, h: 85, farbe: '#7a7f86' },
+    { name: 'Sessel', form: 'sessel', b: 85, t: 85, h: 90, farbe: '#8f7a6b' },
+    { name: 'Hocker rund', form: 'rund', b: 50, t: 50, h: 42, farbe: '#a7957f' },
+    { name: 'Couchtisch', form: 'tisch', b: 110, t: 60, h: 45, farbe: '#9c7b55' },
+    { name: 'Couchtisch rund', form: 'rundtisch', b: 80, t: 80, h: 45, farbe: '#9c7b55' },
+    { name: 'TV-Board', form: 'schrank', b: 180, t: 40, h: 50, farbe: '#5b4a3a' },
+    { name: 'Sideboard', form: 'schrank', b: 160, t: 45, h: 80, farbe: '#b89b72' },
+    { name: 'Regal', form: 'schrank', b: 80, t: 35, h: 190, farbe: '#b89b72' },
+    { name: 'Bücherregal breit', form: 'schrank', b: 150, t: 35, h: 200, farbe: '#b89b72' },
+    { name: 'Stehlampe', form: 'lampe', b: 35, t: 35, h: 160, farbe: '#d8cfc0' },
+    { name: 'Pflanze', form: 'pflanze', b: 45, t: 45, h: 120, farbe: '#4f7a4a' },
+  ]],
+  ['Teppiche', [
+    { name: 'Teppich 120×170', form: 'teppich', b: 120, t: 170, h: 1, farbe: '#9aa5a0' },
+    { name: 'Teppich 160×230', form: 'teppich', b: 160, t: 230, h: 1, farbe: '#9aa5a0' },
+    { name: 'Teppich 200×300', form: 'teppich', b: 200, t: 300, h: 1, farbe: '#b7a99a' },
+    { name: 'Teppich rund Ø160', form: 'rundteppich', b: 160, t: 160, h: 1, farbe: '#c9b9a6' },
+    { name: 'Teppich rund Ø200', form: 'rundteppich', b: 200, t: 200, h: 1, farbe: '#c9b9a6' },
+    { name: 'Läufer 80×250', form: 'teppich', b: 80, t: 250, h: 1, farbe: '#8c8f99' },
+    { name: 'Spielteppich', form: 'teppich', b: 140, t: 200, h: 1, farbe: '#86b3d1' },
+  ]],
+  ['Essen', [
+    { name: 'Esstisch 140', form: 'tisch', b: 140, t: 80, h: 75, farbe: '#9c7b55' },
+    { name: 'Esstisch 180', form: 'tisch', b: 180, t: 90, h: 75, farbe: '#9c7b55' },
+    { name: 'Esstisch rund', form: 'rundtisch', b: 110, t: 110, h: 75, farbe: '#9c7b55' },
+    { name: 'Stuhl', form: 'stuhl', b: 45, t: 50, h: 90, farbe: '#555555' },
+    { name: 'Bank', form: 'box', b: 120, t: 40, h: 45, farbe: '#9c7b55' },
+  ]],
+  ['Schlafen', [
+    { name: 'Bett 90', form: 'bett', b: 90, t: 200, h: 45, farbe: '#bfb6a8' },
+    { name: 'Bett 140', form: 'bett', b: 140, t: 200, h: 45, farbe: '#bfb6a8' },
+    { name: 'Bett 160', form: 'bett', b: 160, t: 200, h: 45, farbe: '#bfb6a8' },
+    { name: 'Bett 180', form: 'bett', b: 180, t: 200, h: 45, farbe: '#bfb6a8' },
+    { name: 'Kinderbett 70×140', form: 'bett', b: 77, t: 147, h: 45, farbe: '#e6dccb' },
+    { name: 'Nachttisch', form: 'schrank', b: 45, t: 40, h: 50, farbe: '#b89b72' },
+    { name: 'Kleiderschrank 100', form: 'schrank', b: 100, t: 60, h: 220, farbe: '#e8e4dc' },
+    { name: 'Kleiderschrank 200', form: 'schrank', b: 200, t: 60, h: 220, farbe: '#e8e4dc' },
+    { name: 'Kommode', form: 'schrank', b: 100, t: 45, h: 85, farbe: '#b89b72' },
+  ]],
+  ['Arbeiten & Kinder', [
+    { name: 'Schreibtisch 120', form: 'tisch', b: 120, t: 60, h: 75, farbe: '#a08060' },
+    { name: 'Schreibtisch 140', form: 'tisch', b: 140, t: 70, h: 75, farbe: '#a08060' },
+    { name: 'Bürostuhl', form: 'stuhl', b: 60, t: 60, h: 100, farbe: '#333333' },
+    { name: 'Spielzeugregal', form: 'schrank', b: 100, t: 30, h: 80, farbe: '#e9d9b6' },
+    { name: 'Sitzsack', form: 'rund', b: 80, t: 80, h: 60, farbe: '#c98b6b' },
+  ]],
+  ['Flur & Küche', [
+    { name: 'Garderobe', form: 'schrank', b: 100, t: 35, h: 190, farbe: '#d9d2c5' },
+    { name: 'Schuhschrank', form: 'schrank', b: 80, t: 30, h: 100, farbe: '#d9d2c5' },
+    { name: 'Kühlschrank', form: 'schrank', b: 60, t: 65, h: 185, farbe: '#eeeeee' },
+    { name: 'Waschmaschine', form: 'schrank', b: 60, t: 60, h: 85, farbe: '#f2f2f2' },
+    { name: 'Wäscheständer', form: 'box', b: 180, t: 60, h: 100, farbe: '#cfd5da' },
+  ]],
 ];
 const SPEICHER = 'neue-wohnung-moebel';
 const moebelGruppe = new THREE.Group(), moebelLabels = new THREE.Group();
 scene.add(moebelGruppe, moebelLabels);
 let moebel = [], gewaehlt = null, naechsteId = 1;
-const objekte = new Map(); // id → { mesh, lab, kanten }
+const objekte = new Map(); // id → { gruppe, lab, mats, schluessel }
 
 function ecken(m) {
   const th = (m.rot * Math.PI) / 180, c = Math.cos(th), s = Math.sin(th);
@@ -558,37 +640,140 @@ function ecken(m) {
   });
 }
 const steht = (m) => ecken(m).every(([x, y]) => innen(x, y));
+const randFarbe = new THREE.LineBasicMaterial({ color: 0x222222, transparent: true, opacity: 0.55 });
+
+// Baut die Form eines Möbels aus Teilen (cm, Mitte = Ursprung, Rückseite bei -t/2)
+function bauen(m, g, mats) {
+  const { b, t } = m, h = Math.max(m.h, 1);
+  const teil = (mat, w, hh, d, x, y, z, rund = false) => {
+    const geo = rund ? new THREE.CylinderGeometry(0.5, 0.5, 1, 40) : new THREE.BoxGeometry(1, 1, 1);
+    const me = new THREE.Mesh(geo, mat);
+    me.scale.set(w * M, hh * M, d * M);
+    me.position.set(x * M, y * M, z * M);
+    me.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), randFarbe));
+    g.add(me);
+  };
+  const { haupt, dunkel, hell } = mats;
+  const sitz = 42;
+  switch (m.form) {
+    case 'sofa': {
+      const arm = Math.min(18, b / 8);
+      teil(haupt, b - 2 * arm, sitz, t - 20, 0, sitz / 2, 10);
+      teil(haupt, b, h, 20, 0, h / 2, -t / 2 + 10);
+      teil(haupt, arm, h * 0.72, t, -b / 2 + arm / 2, h * 0.36, 0);
+      teil(haupt, arm, h * 0.72, t, b / 2 - arm / 2, h * 0.36, 0);
+      break;
+    }
+    case 'ecksofa': {
+      const s = Math.min(95, b - 20, t - 20), r = m.seite === 'links' ? -1 : 1; // r: Seite der Ottomane
+      teil(haupt, b, sitz, s - 20, 0, sitz / 2, -t / 2 + 20 + (s - 20) / 2);           // Sitz entlang der Lehne
+      teil(haupt, s - 20, sitz, t - s, r * (b / 2 - 20 - (s - 20) / 2), sitz / 2, -t / 2 + s + (t - s) / 2); // Ottomane
+      teil(haupt, b, h, 20, 0, h / 2, -t / 2 + 10);                                     // Rückenlehne hinten
+      teil(haupt, 20, h, t - 20, r * (b / 2 - 10), h / 2, 10);                          // Rückenlehne seitlich
+      teil(haupt, 18, h * 0.72, s, -r * (b / 2 - 9), h * 0.36, -t / 2 + s / 2);          // Armlehne
+      break;
+    }
+    case 'sessel': {
+      teil(haupt, b - 30, sitz, t - 18, 0, sitz / 2, 9);
+      teil(haupt, b, h, 18, 0, h / 2, -t / 2 + 9);
+      teil(haupt, 15, h * 0.7, t, -b / 2 + 7.5, h * 0.35, 0);
+      teil(haupt, 15, h * 0.7, t, b / 2 - 7.5, h * 0.35, 0);
+      break;
+    }
+    case 'bett': {
+      teil(haupt, b, 25, t, 0, 12.5, 0);
+      teil(hell, b - 6, 20, t - 12, 0, 35, 4);
+      teil(haupt, b, 95, 6, 0, 47.5, -t / 2 + 3);
+      const kissen = b >= 140 ? [-b / 4, b / 4] : [0];
+      for (const x of kissen) teil(hell, Math.min(60, b / kissen.length - 14), 10, 35, x, 50, -t / 2 + 28);
+      teil(haupt, b - 8, 4, t * 0.55, 0, 47, t / 2 - t * 0.55 / 2 - 4); // Decke
+      break;
+    }
+    case 'tisch': {
+      teil(haupt, b, 4, t, 0, h - 2, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) teil(dunkel, 5, h - 4, 5, sx * (b / 2 - 6), (h - 4) / 2, sz * (t / 2 - 6));
+      break;
+    }
+    case 'rundtisch': {
+      teil(haupt, b, 4, t, 0, h - 2, 0, true);
+      teil(dunkel, 8, h - 4, 8, 0, (h - 4) / 2, 0, true);
+      teil(dunkel, b * 0.45, 3, t * 0.45, 0, 1.5, 0, true);
+      break;
+    }
+    case 'stuhl': {
+      teil(haupt, b, 5, t, 0, 45, 0);
+      teil(haupt, b, h - 47, 4, 0, 47 + (h - 47) / 2, -t / 2 + 2);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) teil(dunkel, 3, 43, 3, sx * (b / 2 - 3), 21.5, sz * (t / 2 - 3));
+      break;
+    }
+    case 'schrank': {
+      teil(haupt, b, h - 4, t, 0, 4 + (h - 4) / 2, 0);
+      teil(dunkel, b - 4, 4, t - 4, 0, 2, 0);
+      break;
+    }
+    case 'teppich': teil(haupt, b, 1, t, 0, 0.5, 0); break;
+    case 'rundteppich': teil(haupt, b, 1, t, 0, 0.5, 0, true); break;
+    case 'rund': teil(haupt, b, h, t, 0, h / 2, 0, true); break;
+    case 'pflanze': {
+      teil(dunkel, b * 0.55, 35, t * 0.55, 0, 17.5, 0, true);
+      const kugel = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 14), haupt);
+      kugel.scale.set(b * M, (h - 35) * M, t * M);
+      kugel.position.set(0, (35 + (h - 35) / 2) * M, 0);
+      g.add(kugel);
+      break;
+    }
+    case 'lampe': {
+      teil(dunkel, b * 0.8, 3, t * 0.8, 0, 1.5, 0, true);
+      teil(dunkel, 3, h - 30, 3, 0, (h - 30) / 2, 0, true);
+      teil(hell, b, 30, t, 0, h - 15, 0, true);
+      break;
+    }
+    default: teil(haupt, b, h, t, 0, h / 2, 0);
+  }
+}
 
 function zeichnen(m) {
   let o = objekte.get(m.id);
   if (!o) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.7 }));
-    mesh.userData.id = m.id;
-    const kanten = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: 0x222222 }));
-    mesh.add(kanten);
-    moebelGruppe.add(mesh);
+    const gruppe = new THREE.Group();
+    gruppe.userData.id = m.id;
+    moebelGruppe.add(gruppe);
     const lab = label('', new THREE.Vector3(), 'moebel-label', moebelLabels);
-    o = { mesh, lab, kanten };
+    const mats = { haupt: new THREE.MeshStandardMaterial({ roughness: 0.75 }), dunkel: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
+      hell: new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.85 }) };
+    o = { gruppe, lab, mats, schluessel: '' };
     objekte.set(m.id, o);
   }
-  const h = Math.max(m.h, 1), ok = steht(m), sel = m.id === gewaehlt;
-  o.mesh.scale.set(m.b * M, h * M, m.t * M);
-  o.mesh.position.set(m.x * M, (h / 2) * M, m.y * M);
-  o.mesh.rotation.y = (m.rot * Math.PI) / 180;
-  o.mesh.material.color.set(m.farbe);
-  o.mesh.material.emissive.set(sel ? 0x2a5bd7 : ok ? 0x000000 : 0xb91c1c);
-  o.mesh.material.emissiveIntensity = sel ? 0.45 : 0.35;
-  o.kanten.material.color.set(ok ? (sel ? 0x2a5bd7 : 0x222222) : 0xb91c1c);
+  const schluessel = [m.form, m.b, m.t, m.h, m.seite].join('|');
+  if (schluessel !== o.schluessel) {
+    o.gruppe.traverse((k) => { if (k.isMesh) k.geometry.dispose(); });
+    o.gruppe.clear();
+    bauen(m, o.gruppe, o.mats);
+    o.gruppe.traverse((k) => { k.userData.id = m.id; });
+    o.schluessel = schluessel;
+  }
+  const ok = steht(m), sel = m.id === gewaehlt;
+  o.mats.haupt.color.set(m.farbe);
+  o.mats.dunkel.color.set(m.farbe).multiplyScalar(0.55);
+  for (const mat of Object.values(o.mats)) {
+    mat.emissive.set(sel ? 0x2a5bd7 : ok ? 0x000000 : 0xb91c1c);
+    mat.emissiveIntensity = sel ? 0.4 : 0.35;
+  }
+  o.gruppe.position.set(m.x * M, 0, m.y * M);
+  o.gruppe.rotation.y = (m.rot * Math.PI) / 180;
   // Möbelname nur beim ausgewählten, sonst überlappt alles
   o.lab.visible = sel;
   o.lab.element.className = 'moebel-label' + (ok ? '' : ' fehler');
   o.lab.element.textContent = `${m.name} ${m.b}×${m.t}`;
-  o.lab.position.set(m.x * M, (h + 10) * M, m.y * M);
+  o.lab.position.set(m.x * M, (Math.max(m.h, 1) + 10) * M, m.y * M);
   if (sel) werkzeugZeigen(m, ok);
 }
 function entfernen(id) {
   const o = objekte.get(id);
-  if (o) { moebelGruppe.remove(o.mesh); moebelLabels.remove(o.lab); o.mesh.geometry.dispose(); objekte.delete(id); }
+  if (o) {
+    o.gruppe.traverse((k) => { if (k.isMesh) k.geometry.dispose(); });
+    moebelGruppe.remove(o.gruppe); moebelLabels.remove(o.lab); objekte.delete(id);
+  }
   moebel = moebel.filter((m) => m.id !== id);
   if (gewaehlt === id) waehlen(null);
 }
@@ -596,7 +781,6 @@ const finde = (id) => moebel.find((m) => m.id === id);
 
 function startPunkt() {
   if (fokus !== null) return raumInfo[fokus].mitte;
-  // Bildmitte auf den Boden projizieren
   ray.setFromCamera(new THREE.Vector2(0, 0), camera);
   const p = bodenPunkt();
   return p ? [p.x / M, p.z / M] : raumInfo[0].mitte;
@@ -604,7 +788,7 @@ function startPunkt() {
 function hinzufuegen(d) {
   const [sx, sy] = d.x == null ? startPunkt() : [d.x, d.y];
   const m = { id: naechsteId++, name: d.name, b: +d.b, t: +d.t, h: +d.h, x: Math.round(sx), y: Math.round(sy),
-    rot: +(d.rot || 0), farbe: d.farbe || '#a08060' };
+    rot: +(d.rot || 0), farbe: d.farbe || '#a08060', form: d.form || 'box', seite: d.seite || '' };
   moebel.push(m);
   zeichnen(m);
   return m;
@@ -614,7 +798,7 @@ function hinzufuegen(d) {
 const kodieren = (arr) => btoa(unescape(encodeURIComponent(JSON.stringify(arr)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const dekodieren = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
 function speichern() {
-  const kurz = moebel.map((m) => [m.name, m.b, m.t, m.h, m.x, m.y, m.rot, m.farbe]);
+  const kurz = moebel.map((m) => [m.name, m.b, m.t, m.h, m.x, m.y, m.rot, m.farbe, m.form, m.seite]);
   try { localStorage.setItem(SPEICHER, JSON.stringify(kurz)); } catch {}
   history.replaceState(null, '', location.pathname + location.search + (kurz.length ? '#m=' + kodieren(kurz) : ''));
 }
@@ -624,7 +808,7 @@ function laden() {
   if (h) { try { kurz = dekodieren(h[1]); } catch {} }
   if (!kurz) { try { kurz = JSON.parse(localStorage.getItem(SPEICHER)); } catch {} }
   if (!kurz) kurz = W.moebel || [];
-  for (const [name, b, t, hh, x, y, rot, farbe] of kurz) hinzufuegen({ name, b, t, h: hh, x, y, rot, farbe });
+  for (const [name, b, t, hh, x, y, rot, farbe, form, seite] of kurz) hinzufuegen({ name, b, t, h: hh, x, y, rot, farbe, form, seite });
   speichern();
 }
 
@@ -646,6 +830,7 @@ const felder = { name: 'a-name', b: 'a-b', t: 'a-t', h: 'a-h', rot: 'a-rot', far
 function felderFuellen() {
   const m = finde(gewaehlt);
   if (!m) return;
+  $('a-seite').hidden = m.form !== 'ecksofa';
   for (const [k, el] of Object.entries(felder)) if (document.activeElement !== $(el)) $(el).value = m[k];
 }
 for (const [k, el] of Object.entries(felder)) {
@@ -676,13 +861,38 @@ $('w-weg').onclick = () => {
   toast(`${m.name} gelöscht`, { text: 'Rückgängig', tun: () => { const k = hinzufuegen({ ...m }); waehlen(k.id); speichern(); } });
 };
 $('w-fertig').onclick = () => waehlen(null);
+$('a-seite').onclick = () => { const m = finde(gewaehlt); if (!m) return; m.seite = m.seite === 'links' ? 'rechts' : 'links'; zeichnen(m); speichern(); };
 
-for (const [name, b, t, h, farbe] of VORLAGEN) {
-  const btn = document.createElement('button');
-  btn.className = 'kachel';
-  btn.innerHTML = `<i style="background:${farbe}"></i>${name}<small>${b} × ${t}</small>`;
-  btn.onclick = () => neuesMoebel({ name, b, t, h, farbe });
-  $('vorlagen').append(btn);
+const symbol = (v) => {
+  const f = v.farbe;
+  if (v.form === 'ecksofa') return `<svg viewBox="0 0 30 22" width="30" height="22"><path d="${v.seite === 'links' ? 'M2 2h26v9H11v9H2z' : 'M2 2h26v18h-9v-9H2z'}" fill="${f}" stroke="#0004"/></svg>`;
+  if (['rund', 'rundtisch', 'rundteppich', 'pflanze', 'lampe'].includes(v.form)) return `<i style="background:${f};border-radius:50%;width:20px;height:20px"></i>`;
+  if (v.form === 'sofa' || v.form === 'sessel') return `<svg viewBox="0 0 30 22" width="30" height="22"><path d="M2 4h26v16H2z" fill="${f}" stroke="#0004"/><path d="M2 4h26v4H2zM2 4h4v16H2zM24 4h4v16h-4z" fill="#0002"/></svg>`;
+  if (v.form === 'bett') return `<svg viewBox="0 0 22 30" width="22" height="30"><rect x="1" y="1" width="20" height="28" fill="${f}" stroke="#0004"/><rect x="3" y="3" width="16" height="6" fill="#fff"/></svg>`;
+  return `<i style="background:${f}"></i>`;
+};
+const sprung = document.createElement('div');
+sprung.className = 'sprung';
+$('vorlagen').before(sprung);
+for (const [kat, liste] of KATALOG) {
+  const h = document.createElement('h3');
+  h.textContent = kat;
+  h.id = 'kat-' + kat.replace(/\W/g, '');
+  const k = document.createElement('button');
+  k.className = 'chip klein';
+  k.textContent = kat;
+  k.onclick = () => h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  sprung.append(k);
+  const grid = document.createElement('div');
+  grid.className = 'kacheln';
+  for (const v of liste) {
+    const btn = document.createElement('button');
+    btn.className = 'kachel';
+    btn.innerHTML = `${symbol(v)}${v.name}<small>${v.b} × ${v.t}${v.form.includes('teppich') ? '' : ' · ' + v.h + ' hoch'}</small>`;
+    btn.onclick = () => neuesMoebel(v);
+    grid.append(btn);
+  }
+  $('vorlagen').append(h, grid);
 }
 function neuesMoebel(d) {
   if (fokus === null) {
@@ -691,7 +901,7 @@ function neuesMoebel(d) {
     const hit = ray.intersectObjects(boeden, false)[0];
     fokussieren(hit ? hit.object.userData.raum : 0);
   }
-  const m = hinzufuegen(d);
+  const m = hinzufuegen({ ...d });
   blatt(null);
   waehlen(m.id);
   speichern();
@@ -731,7 +941,7 @@ const bodenPunkt = () => { const p = new THREE.Vector3(); return ray.ray.interse
 // Treffer mit etwas Toleranz: erst exakt, sonst nächstes Möbel in ~20 px Umkreis
 function moebelUnter(e) {
   strahl(e);
-  const hit = ray.intersectObjects(moebelGruppe.children, false)[0];
+  const hit = ray.intersectObjects(moebelGruppe.children, true).find((x) => x.object.isMesh);
   if (hit) return finde(hit.object.userData.id);
   const r = cv.getBoundingClientRect();
   let best = null, bestD = 22;
