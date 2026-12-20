@@ -187,6 +187,7 @@
     <button class="knopf" id="teilen">Link mit meinen Möbeln kopieren</button>
     <p class="hint">Möbel werden in diesem Browser gespeichert und stecken im Link. Den Link auf einem anderen Gerät öffnen, dann sind sie dort auch.</p>
     <button class="knopf gefahr" id="leeren">Alle Möbel entfernen</button>
+    <button class="knopf zweit" id="frisch">Neueste Version laden</button>
     <h3>Bedienung</h3>
     <ul>
       <li>Ein Finger: drehen · Zwei Finger: zoomen und schieben</li>
@@ -199,7 +200,6 @@
 </section>
 <div id="toast" hidden></div>
 
-<script src="wohnung.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -211,6 +211,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
+// Wohnungsdaten immer frisch laden (GitHub Pages lässt Browser sonst bis zu 10 Min. die alte Fassung nutzen)
+await new Promise((ok, fehler) => {
+  const sk = document.createElement('script');
+  sk.src = 'wohnung.js?t=' + Date.now();
+  sk.onload = ok; sk.onerror = fehler;
+  document.head.append(sk);
+});
 const W = window.WOHNUNG, S = W.standard, M = 0.01; // cm → m
 const T = W.wandstaerke;
 const wert = (v, std) => (v == null ? { v: std, ann: true } : { v, ann: false });
@@ -935,6 +942,7 @@ $('teilen').onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); toast('Link kopiert'); }
   catch { prompt('Link kopieren:', location.href); }
 };
+$('frisch').onclick = () => location.replace(location.pathname + '?v=' + Date.now() + location.hash);
 $('leeren').onclick = () => {
   if (!moebel.length || !confirm(`Alle ${moebel.length} Möbel entfernen?`)) return;
   [...moebel].forEach((m) => entfernen(m.id));
