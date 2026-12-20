@@ -107,20 +107,21 @@ window.WOHNUNG = {
       id: "wc",
       name: "WC",
       hoehe: null,
-      // In der freien Ecke zwischen Küchen-Einbuchtung, Flur und Gang (Belkis). Füllt genau den Platz zwischen den Wänden.
-      ursprung: [172, 148],
+      // Ecke oben links: zwischen Flur-Ende und Alia, so tief wie Alia (Belkis, Screenshot mit Kreis)
+      ursprung: [0, -274],
       ecken: [
-        [0, 0],     // A  oben links (Flurseite)
-        [154, 0],   // B  oben rechts
-        [154, 145], // C  unten rechts (Außenwand, Flucht Eingang)
-        [0, 145],   // D  unten links
+        [0, 0],     // A  oben links (Außenwand, Flucht Alia-Fenster)
+        [188, 0],   // B  oben rechts (Wand zu Alia)
+        [188, 262], // C  unten rechts
+        [0, 262],   // D  unten links (Flurseite)
       ],
-      // Wand 0 Flurseite mit Tür · 1 Gangseite · 2 Außenwand mit Fenster · 3 Küchenseite
+      // Wand 0 Außenwand mit Fenster · 1 Wand zu Alia · 2 Flurseite mit Tür · 3 Außenwand links
       geschaetzteWaende: [0, 2],
       oeffnungen: [
-        // Tür vom Flur, mittig, öffnet nach innen; Fenster direkt gegenüber an der Außenwand (Belkis)
-        { typ: "tuer", name: "Tür", wand: 0, abstand: 37, breite: 80, hoehe: null, oeffnet: "innen", anschlag: "ende", geschaetzt: true },
-        { typ: "fenster", name: "Fenster", wand: 2, abstand: 47, breite: 60, hoehe: 60, bruestung: 140, geschaetzt: true },
+        // Fenster an der Stirnwand, direkt gegenüber der Tür (Belkis). Größe geschätzt, hoch wie bei Alia
+        { typ: "fenster", name: "Fenster", wand: 0, abstand: 64, breite: 60, hoehe: 60, bruestung: 150, geschaetzt: true },
+        // Tür vom Flur (Skizze: ganz links, öffnet ins WC, Anschlag rechts)
+        { typ: "tuer", name: "Tür", wand: 2, abstand: 103, breite: 80, hoehe: null, oeffnet: "innen", anschlag: "anfang", geschaetzt: true },
       ],
       objekte: [],
     },
@@ -151,7 +152,7 @@ window.WOHNUNG = {
       // Wand 12 = Rückwand der Küchenzeile (160, gemessen). Übrige Wände aus der Skizze geschätzt.
       geschaetzteWaende: [0, 1, 2, 3, 4, 8, 9, 10, 11, 13],
       oeffnungen: [
-        { typ: "durchgang", name: "WC", wand: 10, abstand: 72, breite: 80 },
+        { typ: "durchgang", name: "WC", wand: 0, abstand: 5, breite: 80 },
         { typ: "durchgang", name: "Alia", wand: 0, abstand: 330, breite: 97 },
         { typ: "durchgang", name: "Wohnzimmer", wand: 1, abstand: 30, breite: 97 },
         // Wohnungseingang am Ende des Gangs (Belkis, Foto 2). Breite und Lage geschätzt, Flügel links (Westen), öffnet nach innen
@@ -183,13 +184,13 @@ window.WOHNUNG = {
     "Amir: Fenster – Höhe + Brüstung; Heizung – Breite, Höhe",
     "Flur A: Länge oben, von der linken Ecke (WC) bis zur rechten Ecke",
     "Flur B: Breite links, von der oberen Wand bis zur Küche",
-    "Flur C: oben – linke Ecke bis Alia-Tür",
+    "Flur C: oben – linke Ecke bis WC-Tür und bis Alia-Tür",
     "Flur D: rechte Wand – obere Ecke bis Wohnzimmertür, Tür bis zum Vorsprung",
     "Flur E: Durchgang zum Gang – Breite von Rahmen zu Rahmen (angenommen 89)",
     "Flur F: Eingangstür – Breite und Abstand zur rechten Ecke (Seite Amir)",
     "Flur H: Doppellinie links im Gang – Wohnungstür, Schrank oder Garderobe? Breite",
     "Küche: wie tief ist die Einbuchtung (von der Küchenfront bis zum Flur)?",
-    "WC: Breite (Küchenseite bis Gangseite) und Tiefe (Tür bis Fenster)",
+    "WC: Breite (Außenwand bis Wand zu Alia) und Tiefe (Tür bis Fenster)",
     "WC: Tür – Breite, Abstand zur Ecke; Fenster – Breite, Höhe, Brüstung",
   ],
 };
