@@ -21,7 +21,9 @@ window.WOHNUNG = {
       name: "Wohnzimmer",
       quelle: ["docs/skizze-wohnzimmer.jpg", "docs/foto-wohnzimmer-1.jpg", "docs/foto-wohnzimmer-2.jpg"],
       hoehe: null,
-      ursprung: [0, 0],
+      // Lage aus der Flur-Skizze: Tür zeigt nach Westen zum Flur → 90° gedreht, Fenster nach Osten
+      drehung: 90,
+      ursprung: [868, -248],
       ecken: [
         [0, 0],     // A  NW, Ecke Fensterwand / Westwand
         [385, 0],   // B  NO
@@ -49,7 +51,7 @@ window.WOHNUNG = {
       name: "Alia",
       quelle: ["docs/skizze-alia.jpg", "docs/foto-alia-1.jpg", "docs/foto-alia-2.jpg", "docs/foto-alia-3.jpg", "docs/foto-alia-fenster.jpg"],
       hoehe: null,
-      ursprung: [500, 0], // Lage noch unbekannt → vorläufig 1,15 m östlich vom Wohnzimmer, bis der Flur da ist
+      ursprung: [200, -274], // nördlich vom Flur, Tür (Anschlag links) auf die Flur-Tür bei 330 cm gelegt
       ecken: [
         [0, 0],     // A  oben links (Fensterwand)
         [345, 0],   // B  oben rechts (Raumbreite nachgemessen 345)
@@ -78,8 +80,9 @@ window.WOHNUNG = {
       name: "Amir",
       quelle: ["docs/skizze-amir.jpg", "docs/foto-amir-1.jpg"],
       hoehe: null,
-      bodenfarbe: "#dcd9d2", // Fliesen (Foto)
-      ursprung: [960, 0], // Lage noch unbekannt → vorläufig rechts neben Alia, bis der Flur da ist
+      // östlich vom unteren Flurgang, Tür nach Westen → 90° gedreht, Fenster nach Osten
+      drehung: 90,
+      ursprung: [757, 149], // Wand an Wand mit dem Wohnzimmer (Belkis)
       ecken: [
         [0, 0],     // A  oben links (Fensterwand)
         [272, 0],   // B  oben rechts
@@ -99,6 +102,39 @@ window.WOHNUNG = {
         { typ: "heizung", name: "Heizung", wand: 0, abstand: 96, breite: 88, hoehe: 60, tiefe: 10, ueberBoden: 12, annahme: true },
       ],
     },
+    {
+      id: "flur",
+      name: "Flur",
+      quelle: ["docs/skizze-flur.jpg"],
+      hoehe: null,
+      ursprung: [0, 0],
+      // ALLES GESCHÄTZT aus der Skizze, Maßstab über die 97-cm-Türen (≈ 1,5 px/cm). Nachmessen siehe "offen".
+      ecken: [
+        [0, 0],     // 0  Ecke oben links (beim WC)
+        [460, 0],   // 1  oben rechts
+        [460, 149], // 2  rechte Wand nach der Wohnzimmertür (Ende Wohnzimmer)
+        [442, 149], // 3  Vorsprung in den Flur
+        [442, 182], // 4
+        [473, 182], // 5  rechte Wand Gang (Amir)
+        [473, 360], // 6  Gang unten rechts
+        [330, 360], // 7  Gang unten links
+        [330, 205], // 8  linke Gangwand (Doppellinie in der Skizze)
+        [349, 205], // 9  Mauerstück
+        [349, 163], // 10
+        [230, 163], // 11
+        [230, 220], // 12 Übergang Küche
+        [0, 220],   // 13 linke Wand unten
+      ],
+      geschaetzteWaende: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+      oeffnungen: [
+        { typ: "tuer", name: "WC", wand: 0, abstand: 5, breite: 80, hoehe: null, oeffnet: "aussen", anschlag: "ende", geschaetzt: true },
+        { typ: "durchgang", name: "Alia", wand: 0, abstand: 330, breite: 97 },
+        { typ: "durchgang", name: "Wohnzimmer", wand: 1, abstand: 30, breite: 97 },
+        { typ: "durchgang", name: "Amir", wand: 5, abstand: 11, breite: 97 },
+        { typ: "durchgang", name: "Küche", wand: 12, abstand: 0, breite: 230 },
+      ],
+      objekte: [],
+    },
   ],
 
   moebel: [], // Grundausstattung: [name, breite, tiefe, höhe, x, y, drehung°, farbe]
@@ -117,6 +153,15 @@ window.WOHNUNG = {
     "Amir: Fensterwand 36 + 58 + 100 + 82 = 276, Türwand 272 → Breite oben nachmessen",
     "Amir: linke Wand (angenommen 272 wie rechts)",
     "Amir: Fenster – Höhe + Brüstung; Heizung – Breite, Höhe",
-    "Lage von Alia und Amir zum Wohnzimmer → kommt mit dem Flur",
+    "Flur A: Länge oben, von der linken Ecke (WC) bis zur rechten Ecke",
+    "Flur B: Breite links, von der oberen Wand bis zur Küche",
+    "Flur C: oben – linke Ecke bis WC-Tür, WC-Tür breit, linke Ecke bis Alia-Tür",
+    "Flur D: rechte Wand – obere Ecke bis Wohnzimmertür, Tür bis zum Vorsprung",
+    "Flur E: Vorsprung rechts – wie breit, wie tief",
+    "Flur F: Gang zu Amir – Breite, Länge, Abstand Vorsprung bis Amir-Tür",
+    "Flur G: Mauerstück zwischen Küche und Gang – Breite und Tiefe",
+    "Flur H: Doppellinie links im Gang – Wohnungstür, Schrank oder Garderobe? Breite",
+    "Küche: offen zum Flur oder eigene Tür? Wände rundherum",
+    "WC: Wände rundherum, Tür geht nach innen oder außen auf?",
   ],
 };

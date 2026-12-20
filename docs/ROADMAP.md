@@ -31,3 +31,5 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 - Flache Pfeiler/Vorsprünge (Tiefe < Wandstärke) nicht als Umriss-Ecke modellieren, sondern als Objekt `pfeiler`, sonst überlagern sich die Wandstücke.
 - Handy zuerst: Raum-Chips oben, Daumenleiste unten, Blätter von unten, Maße nur für den gewählten Raum. Ein Panel über der Szene ist auf 412 px unbenutzbar (Belkis: „katastrophal“).
 - Touch: Möbel antippen = auswählen, ziehen nur am ausgewählten Möbel ab 8 px. OrbitControls muss jeden Pointer sehen, sonst gehen Zwei-Finger-Gesten kaputt (Fund von Codex).
+- Räume nicht nach Belag einfärben: Belkis will einen einheitlichen Boden in allen Räumen.
+- Lage der Räume aus der Flur-Skizze: Türanschläge und Fensterseite gegenprüfen (Wohnzimmer und Amir 90° gedreht, Fenster beide nach Osten). Amir und Wohnzimmer liegen Wand an Wand (Belkis).

@@ -280,7 +280,10 @@ const boeden = [];
 
 W.raeume.forEach((r, ri) => {
   const [ox, oy] = r.ursprung || [0, 0];
-  const P = r.ecken.map(([x, y]) => [x + ox, y + oy]);
+  // Drehung im Uhrzeigersinn (Draufsicht, Norden oben), danach verschieben
+  const dreh = (((r.drehung || 0) % 360) + 360) % 360;
+  const drehe = ([x, y]) => (dreh === 90 ? [-y, x] : dreh === 180 ? [-x, -y] : dreh === 270 ? [y, -x] : [x, y]);
+  const P = r.ecken.map((p) => { const [x, y] = drehe(p); return [x + ox, y + oy]; });
   raumPolys.push(P);
   const H = wert(r.hoehe, S.raumhoehe);
   const masse = new THREE.Group();
@@ -363,7 +366,7 @@ W.raeume.forEach((r, ri) => {
         fensterSymbole.push(box(o.breite, 3, T + 2, v3(...punkt((s + e) / 2, T / 2), 119.5), winkel, mat.fensterSchnitt));
       }
       const ann = oh.ann || br.ann || !!o.geschaetzt;
-      mlabel(`${o.name} ${o.breite}${ann ? '' : ' × ' + oh.v}`, v3(...punkt((s + e) / 2, T + 50), 2), ann);
+      if (o.typ !== 'durchgang') mlabel(`${o.name} ${o.breite}${ann ? '' : ' × ' + oh.v}`, v3(...punkt((s + e) / 2, T + 50), 2), ann);
     }
     teile.push([cur, L, 0, H.v]);
     for (const [s, e, y0, y1] of teile) {
