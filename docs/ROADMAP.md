@@ -15,7 +15,7 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 - [ ] Flur – Skizze ohne Maße da (docs/skizze-flur.jpg): Türen WC, Alia, Wohnzimmer, Amir, Küche. Maße fehlen
 - [x] Amir – 7,3 m², Vorsprung 36 × 16, Fliesen (2026-12-20)
 - [x] Küche – Küchenzeile 160 × 60, 3 Schränke, Spüle links, Kochfeld 2 Platten rechts (2026-12-20)
-- [ ] WC – fehlt komplett
+- [x] WC – 154 × 145 in der freien Ecke zwischen Küche und Gang, Tür vom Flur, Fenster gegenüber an der Außenwand (Belkis, 2026-12-20); Maße abgeleitet
 - [ ] Weitere Räume
 
 ## Abnahmekriterien
