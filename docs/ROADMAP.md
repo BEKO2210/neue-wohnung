@@ -12,7 +12,9 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 ## Räume
 - [x] Wohnzimmer – 12,6 m², L-Form, Skizze + 2 Fotos (2026-12-20)
 - [x] Alia – 9,0 m², 345 × 262, Pfeiler 43 × 10 an der Fensterwand, Heizung 50 × 100 × 18 gemessen, hohe Fenster, Skizze + 3 Fotos (2026-12-20); Lage noch offen
-- [ ] Flur (verbindet alles, braucht Wandstärke)
+- [ ] Flur – Skizze ohne Maße da (docs/skizze-flur.jpg): Türen WC, Alia, Wohnzimmer, Amir, Küche. Maße fehlen
+- [x] Amir – 7,3 m², Vorsprung 36 × 16, Fliesen (2026-12-20)
+- [ ] WC, Küche
 - [ ] Weitere Räume
 
 ## Abnahmekriterien
@@ -27,3 +29,5 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 - Wände als Gehrungs-Prismen bauen (Außenkontur um Wandstärke versetzt), nicht als einzelne Quader: Quader lassen an Außenecken Lücken und überlappen an Innenecken.
 - Fenster über der Schnitthöhe (1,20 m) verschwinden sonst. Darum zeigt jetzt ein blauer Fensterbalken auf der Schnittkante jedes Fenster.
 - Flache Pfeiler/Vorsprünge (Tiefe < Wandstärke) nicht als Umriss-Ecke modellieren, sondern als Objekt `pfeiler`, sonst überlagern sich die Wandstücke.
+- Handy zuerst: Raum-Chips oben, Daumenleiste unten, Blätter von unten, Maße nur für den gewählten Raum. Ein Panel über der Szene ist auf 412 px unbenutzbar (Belkis: „katastrophal“).
+- Touch: Möbel antippen = auswählen, ziehen nur am ausgewählten Möbel ab 8 px. OrbitControls muss jeden Pointer sehen, sonst gehen Zwei-Finger-Gesten kaputt (Fund von Codex).

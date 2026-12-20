@@ -2,105 +2,197 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<meta name="theme-color" content="#efece6">
 <title>Neue Wohnung</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M1 8 8 2l7 6v7H1z%22 fill=%22%232a5bd7%22/%3E%3C/svg%3E">
 <style>
-  :root { --bg:#efece6; --fg:#1f2328; --panel:#ffffffee; --muted:#5f6670; --mess:#2a5bd7; --annahme:#c2410c;
-    --rand:#8885; --feld:#ffffff; }
+  :root { --bg:#efece6; --fg:#1f2328; --flaeche:#ffffff; --muted:#5f6670; --akzent:#2a5bd7; --annahme:#c2410c;
+    --rand:#d9d5cd; --weich:#f4f2ee; --schatten:0 6px 24px #0002; --fehler:#b91c1c; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#15171b; --fg:#e8e8e8; --panel:#23262ced; --muted:#a3a9b2; --feld:#2d3138; }
+    :root:not([data-theme="light"]) { --bg:#15171b; --fg:#e8e8e8; --flaeche:#23262c; --muted:#a3a9b2; --rand:#3a3f47; --weich:#2c3037; }
   }
-  :root[data-theme="dark"] { --bg:#15171b; --fg:#e8e8e8; --panel:#23262ced; --muted:#a3a9b2; --feld:#2d3138; }
+  :root[data-theme="dark"] { --bg:#15171b; --fg:#e8e8e8; --flaeche:#23262c; --muted:#a3a9b2; --rand:#3a3f47; --weich:#2c3037; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--fg);
-    font:14px/1.45 system-ui, sans-serif; }
-  #panel { position:absolute; top:12px; left:12px; width:min(330px, calc(100vw - 24px)); box-sizing:border-box;
-    max-height:calc(100dvh - 24px); overflow:auto; background:var(--panel); padding:8px 14px; border-radius:12px;
-    box-shadow:0 4px 18px #0003; z-index:2; }
-  summary { cursor:pointer; font-weight:600; padding:4px 0; }
-  #haupt > summary { font-size:16px; }
-  details details { border-top:1px solid var(--rand); margin-top:8px; padding-top:4px; }
-  .reihe { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:6px 0; }
-  button { font:inherit; padding:6px 12px; border-radius:8px; border:1px solid var(--rand); background:transparent;
-    color:var(--fg); cursor:pointer; min-height:36px; }
-  button:hover { border-color:var(--mess); }
-  button.aktiv { background:var(--mess); color:#fff; border-color:var(--mess); }
-  button.gefahr { color:#b91c1c; }
-  .vorlagen button { font-size:12.5px; padding:4px 9px; min-height:34px; }
-  .gitter { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:6px 0; }
-  .gitter label { font-size:12px; color:var(--muted); }
-  .breit { grid-column:1 / -1; }
-  input[type=number], input[type=text] { font:inherit; width:100%; box-sizing:border-box; padding:5px 6px;
-    border-radius:6px; border:1px solid var(--rand); background:var(--feld); color:var(--fg); }
-  input[type=color] { width:100%; height:32px; border:1px solid var(--rand); border-radius:6px; background:var(--feld); padding:2px; }
-  .hint { color:var(--muted); font-size:12px; margin:4px 0; }
-  ul { margin:4px 0 0; padding-left:18px; font-size:12.5px; }
-  #auswahl { background:#2a5bd714; border-radius:8px; padding:6px 8px; margin:6px 0; }
-  .mass { font:600 12px system-ui; color:#fff; background:var(--mess); padding:1px 6px; border-radius:4px;
-    white-space:nowrap; opacity:.92; }
+    font:15px/1.4 system-ui, -apple-system, sans-serif; overscroll-behavior:none; }
+  canvas { display:block; touch-action:none; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+
+  /* Raumleiste oben */
+  #raeume { position:fixed; top:0; left:0; right:0; z-index:5; display:flex; gap:8px; overflow-x:auto;
+    padding:calc(env(safe-area-inset-top) + 10px) 12px 10px; scrollbar-width:none; }
+  #raeume::-webkit-scrollbar { display:none; }
+  .chip { flex:none; background:var(--flaeche); border:1px solid var(--rand); border-radius:999px; padding:7px 14px;
+    min-height:40px; box-shadow:0 2px 8px #0001; white-space:nowrap; }
+  .chip small { color:var(--muted); margin-left:4px; }
+  .chip.aktiv { background:var(--akzent); border-color:var(--akzent); color:#fff; }
+  .chip.aktiv small { color:#ffffffc0; }
+
+  /* Daumenleiste unten */
+  #leiste { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 10px);
+    width:min(560px, calc(100vw - 20px)); z-index:5; display:grid; grid-template-columns:repeat(4, 1fr);
+    background:var(--flaeche); border:1px solid var(--rand); border-radius:18px; box-shadow:var(--schatten); padding:4px; }
+  .tab { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:14px;
+    font-size:12px; min-height:54px; justify-content:center; color:var(--muted); }
+  .tab svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tab.an { color:var(--akzent); background:#2a5bd714; }
+  .tab.haupt { color:#fff; background:var(--akzent); }
+
+  /* Werkzeugleiste für ausgewähltes Möbel */
+  #werkzeug { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 10px);
+    width:min(560px, calc(100vw - 20px)); z-index:6; background:var(--flaeche); border:1px solid var(--rand);
+    border-radius:18px; box-shadow:var(--schatten); padding:8px; }
+  #werkzeug .kopf { display:flex; align-items:center; gap:8px; padding:2px 6px 6px; }
+  #werkzeug .kopf b { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #werkzeug .kopf span { color:var(--muted); font-size:13px; }
+  #werkzeug .kopf .warn { color:var(--fehler); font-weight:600; }
+  #werkzeug .knoepfe { display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; }
+  .wz { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11.5px; padding:6px 2px;
+    border-radius:12px; background:var(--weich); min-height:52px; justify-content:center; }
+  .wz svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .wz.gefahr { color:var(--fehler); }
+  .fertig { background:var(--akzent); color:#fff; border-radius:10px; padding:6px 14px; font-weight:600; }
+
+  /* Blätter (Bottom Sheets) */
+  .blatt { position:fixed; left:50%; transform:translateX(-50%); bottom:0; z-index:8; width:min(560px, 100vw);
+    max-height:min(70dvh, 620px); display:flex; flex-direction:column; background:var(--flaeche);
+    border-radius:20px 20px 0 0; box-shadow:0 -8px 30px #0003; padding-bottom:env(safe-area-inset-bottom); }
+  .blatt[hidden], #werkzeug[hidden], #leiste[hidden] { display:none; }
+  .blatt header { display:flex; align-items:center; padding:12px 16px 8px; gap:8px; }
+  .blatt header h2 { flex:1; font-size:17px; margin:0; }
+  .blatt .zu { width:40px; height:40px; border-radius:50%; background:var(--weich); font-size:20px; line-height:1; }
+  .blatt .inhalt { overflow-y:auto; padding:0 16px 16px; }
+  .griff { width:40px; height:5px; border-radius:3px; background:var(--rand); margin:8px auto 0; touch-action:none; }
+  .blatt header { touch-action:none; }
+  #schleier { position:fixed; inset:0; background:#0003; z-index:7; }
+  #schleier[hidden] { display:none; }
+
+  .kacheln { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; }
+  .kachel { background:var(--weich); border-radius:14px; padding:10px 6px; text-align:center; min-height:68px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+  .kachel i { width:26px; height:18px; border-radius:4px; border:2px solid #0003; display:block; }
+  .kachel small { color:var(--muted); font-size:11.5px; }
+  h3 { font-size:14px; margin:16px 0 8px; color:var(--muted); font-weight:600; }
+  .felder { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .felder label { font-size:12.5px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
+  .felder .breit { grid-column:1 / -1; }
+  input[type=number], input[type=text] { font:inherit; font-size:16px; width:100%; padding:9px 10px; border-radius:10px;
+    border:1px solid var(--rand); background:var(--bg); color:var(--fg); }
+  input[type=color] { width:100%; height:42px; border:1px solid var(--rand); border-radius:10px; background:var(--bg); padding:3px; }
+  .knopf { display:block; width:100%; padding:12px; border-radius:12px; background:var(--akzent); color:#fff; font-weight:600; margin-top:10px; }
+  .knopf.zweit { background:var(--weich); color:var(--fg); }
+  .knopf.gefahr { background:none; color:var(--fehler); border:1px solid var(--rand); }
+  .zeile { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--rand); gap:12px; }
+  .zeile input[type=checkbox] { width:22px; height:22px; accent-color:var(--akzent); }
+  .hint { color:var(--muted); font-size:13px; margin:6px 0; }
+  ul { margin:4px 0 0; padding-left:18px; font-size:13.5px; }
+  li { margin:3px 0; }
+
+  /* Beschriftungen in der Szene */
+  .mass { font:600 11px system-ui; color:#fff; background:var(--akzent); padding:1px 5px; border-radius:4px;
+    white-space:nowrap; opacity:.92; pointer-events:none; }
   .mass.annahme { background:var(--annahme); }
-  .raumname { font:700 15px system-ui; color:var(--fg); text-shadow:0 0 4px var(--bg); text-align:center; }
-  .raumname small { display:block; font-weight:500; color:var(--muted); }
-  .moebel-label { font:600 11px system-ui; color:#fff; background:#333c; padding:1px 5px; border-radius:4px; white-space:nowrap; }
-  .moebel-label.fehler { background:#b91c1c; }
-  #toast { position:absolute; bottom:20px; left:50%; transform:translateX(-50%); background:#222; color:#fff;
-    padding:8px 14px; border-radius:8px; z-index:3; }
+  .raumname { font:700 13px system-ui; color:var(--fg); text-shadow:0 0 3px var(--bg), 0 0 3px var(--bg); text-align:center;
+    pointer-events:none; white-space:nowrap; }
+  .raumname small { display:block; font-weight:500; color:var(--muted); font-size:11px; }
+  .moebel-label { font:600 11px system-ui; color:#fff; background:#1f2328dd; padding:2px 6px; border-radius:4px; white-space:nowrap; }
+  .moebel-label.fehler { background:var(--fehler); }
+  #toast { position:fixed; top:calc(env(safe-area-inset-top) + 64px); left:50%; transform:translateX(-50%); background:#222; color:#fff;
+    padding:8px 14px; border-radius:10px; z-index:9; font-size:14px; display:flex; align-items:center; gap:12px; }
+  #toast[hidden] { display:none; }
+  .toast-knopf { color:#8fb3ff; font-weight:700; padding:4px 2px; }
+  #tipp { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 92px); z-index:4;
+    background:var(--flaeche); color:var(--muted); border-radius:10px; padding:6px 12px; font-size:13px; box-shadow:0 2px 8px #0001;
+    white-space:nowrap; pointer-events:none; }
+  @media (min-width: 900px) { .raumname { font-size:15px; } .mass { font-size:12px; } }
 </style>
 </head>
 <body>
-<div id="panel">
-  <details id="haupt" open>
-    <summary>Neue Wohnung</summary>
-    <div id="info"></div>
-    <div class="reihe">
-      <button data-ansicht="3d" class="aktiv">3D</button>
-      <button data-ansicht="oben">Draufsicht</button>
-      <label><input type="checkbox" id="masse" checked> Maße</label>
-      <label><input type="checkbox" id="voll"> Wände voll</label>
-    </div>
-    <div class="hint"><span class="mass">gemessen</span> <span class="mass annahme">angenommen</span></div>
-    <p class="hint">Ziehen: drehen · Rechts/zwei Finger: schieben · Rad/Pinch: zoomen</p>
+<nav id="raeume" aria-label="Räume"></nav>
+<div id="tipp" hidden></div>
 
-    <details id="moebel" open>
-      <summary>Möbel</summary>
-      <div id="auswahl" hidden>
-        <b>Ausgewählt</b>
-        <div class="gitter">
-          <label class="breit">Name<input type="text" id="a-name"></label>
-          <label>Breite cm<input type="number" id="a-b" min="1"></label>
-          <label>Tiefe cm<input type="number" id="a-t" min="1"></label>
-          <label>Höhe cm<input type="number" id="a-h" min="1"></label>
-          <label>Drehung °<input type="number" id="a-rot" step="15"></label>
-          <label>Farbe<input type="color" id="a-farbe"></label>
-        </div>
-        <div class="reihe">
-          <button id="a-links" title="90° links">⟲ 90°</button>
-          <button id="a-rechts" title="90° rechts">⟳ 90°</button>
-          <button id="a-kopie">Kopie</button>
-          <button id="a-weg" class="gefahr">Löschen</button>
-        </div>
-      </div>
-      <p class="hint">Vorlage antippen → Möbel erscheint in der Raummitte. Möbel antippen = auswählen, ziehen = verschieben.
-        <b style="color:#b91c1c">Rot</b> = steht außerhalb der Wände.</p>
-      <div class="reihe vorlagen" id="vorlagen"></div>
-      <form id="neu" class="gitter">
-        <label class="breit">Eigenes Möbel<input type="text" id="n-name" value="Möbel"></label>
-        <label>Breite<input type="number" id="n-b" value="100" min="1"></label>
-        <label>Tiefe<input type="number" id="n-t" value="50" min="1"></label>
-        <label>Höhe<input type="number" id="n-h" value="80" min="1"></label>
-        <button type="submit" class="breit">+ Hinzufügen</button>
-      </form>
-      <div class="reihe">
-        <button id="teilen">Link kopieren</button>
-        <button id="leeren" class="gefahr">Alle entfernen</button>
-      </div>
-      <p class="hint">Möbel werden in diesem Browser gespeichert und stecken im Link. „Link kopieren“ und auf
-        dem Handy öffnen, dann sind sie dort auch.</p>
-    </details>
-
-    <details id="offen"><summary>Noch offen</summary><ul></ul></details>
-  </details>
+<div id="leiste">
+  <button class="tab" id="t-ansicht">
+    <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+    <span>3D</span></button>
+  <button class="tab" id="t-masse">
+    <svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>
+    <span>Maße</span></button>
+  <button class="tab haupt" id="t-moebel">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    <span>Möbel</span></button>
+  <button class="tab" id="t-mehr">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+    <span>Mehr</span></button>
 </div>
+
+<div id="werkzeug" hidden>
+  <div class="kopf"><b id="w-name"></b><span id="w-mass"></span><button class="fertig" id="w-fertig">Fertig</button></div>
+  <div class="knoepfe">
+    <button class="wz" id="w-links"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>Links</button>
+    <button class="wz" id="w-rechts"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Rechts</button>
+    <button class="wz" id="w-groesse"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 10h8M8 14h5"/></svg>Größe</button>
+    <button class="wz" id="w-kopie"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Kopie</button>
+    <button class="wz gefahr" id="w-weg"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Löschen</button>
+  </div>
+</div>
+
+<div id="schleier" hidden></div>
+
+<section class="blatt" id="b-moebel" hidden aria-label="Möbel hinzufügen">
+  <div class="griff"></div>
+  <header><h2>Möbel hinzufügen</h2><button class="zu" data-zu aria-label="Schließen">×</button></header>
+  <div class="inhalt">
+    <p class="hint" id="b-moebel-ziel"></p>
+    <div class="kacheln" id="vorlagen"></div>
+    <h3>Eigenes Möbel (Maße in cm)</h3>
+    <form id="neu" class="felder">
+      <label class="breit">Name<input type="text" id="n-name" value="Möbel" enterkeyhint="done"></label>
+      <label>Breite<input type="number" inputmode="numeric" id="n-b" value="100" min="1"></label>
+      <label>Tiefe<input type="number" inputmode="numeric" id="n-t" value="50" min="1"></label>
+      <label>Höhe<input type="number" inputmode="numeric" id="n-h" value="80" min="1"></label>
+      <button type="submit" class="knopf breit">Hinzufügen</button>
+    </form>
+  </div>
+</section>
+
+<section class="blatt" id="b-groesse" hidden aria-label="Möbel bearbeiten">
+  <div class="griff"></div>
+  <header><h2>Möbel bearbeiten</h2><button class="zu" data-zu aria-label="Schließen">×</button></header>
+  <div class="inhalt">
+    <div class="felder">
+      <label class="breit">Name<input type="text" id="a-name" enterkeyhint="done"></label>
+      <label>Breite cm<input type="number" inputmode="numeric" id="a-b" min="1"></label>
+      <label>Tiefe cm<input type="number" inputmode="numeric" id="a-t" min="1"></label>
+      <label>Höhe cm<input type="number" inputmode="numeric" id="a-h" min="1"></label>
+      <label>Drehung °<input type="number" inputmode="numeric" id="a-rot" step="15"></label>
+      <label class="breit" style="grid-column:span 2">Farbe<input type="color" id="a-farbe"></label>
+    </div>
+    <button class="knopf" data-zu>Fertig</button>
+  </div>
+</section>
+
+<section class="blatt" id="b-mehr" hidden aria-label="Mehr">
+  <div class="griff"></div>
+  <header><h2>Mehr</h2><button class="zu" data-zu aria-label="Schließen">×</button></header>
+  <div class="inhalt">
+    <label class="zeile">Wände in voller Höhe<input type="checkbox" id="voll"></label>
+    <label class="zeile">Maße auch in der Übersicht<input type="checkbox" id="masse-alle"></label>
+    <div class="zeile"><span><span class="mass">blau</span> gemessen · <span class="mass annahme">orange</span> angenommen</span></div>
+    <button class="knopf" id="teilen">Link mit meinen Möbeln kopieren</button>
+    <p class="hint">Möbel werden in diesem Browser gespeichert und stecken im Link. Den Link auf einem anderen Gerät öffnen, dann sind sie dort auch.</p>
+    <button class="knopf gefahr" id="leeren">Alle Möbel entfernen</button>
+    <h3>Bedienung</h3>
+    <ul>
+      <li>Ein Finger: drehen · Zwei Finger: zoomen und schieben</li>
+      <li>Raum oben antippen: hinzoomen, nur dessen Maße</li>
+      <li>Möbel antippen: auswählen · ausgewähltes Möbel ziehen: verschieben</li>
+      <li><b style="color:var(--fehler)">Rot</b>: Möbel steht außerhalb der Wände</li>
+    </ul>
+    <div id="offen-block"><h3>Noch zu messen</h3><ul id="offen"></ul></div>
+  </div>
+</section>
 <div id="toast" hidden></div>
 
 <script src="wohnung.js"></script>
@@ -119,21 +211,24 @@ const W = window.WOHNUNG, S = W.standard, M = 0.01; // cm → m
 const T = W.wandstaerke;
 const wert = (v, std) => (v == null ? { v: std, ann: true } : { v, ann: false });
 const $ = (id) => document.getElementById(id);
+const komma = (z, n = 1) => z.toFixed(n).replace('.', ',');
 
 // ---------- Szene ----------
 const scene = new THREE.Scene();
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(devicePixelRatio);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.localClippingEnabled = true;
 const schnitt = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.2)]; // Grundriss-Schnitt in 1,20 m
-document.body.appendChild(renderer.domElement);
+document.body.prepend(renderer.domElement);
 const labelR = new CSS2DRenderer();
-labelR.domElement.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none';
-document.body.appendChild(labelR.domElement);
+labelR.domElement.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;z-index:1';
+document.body.append(labelR.domElement);
 
 const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 200);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2 - 0.05; // nicht unter den Boden
+controls.screenSpacePanning = true;
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c4, 2.2));
 const sonne = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -152,10 +247,10 @@ const mat = {
 const fensterSymbole = [];
 for (const k of ['wand', 'glas', 'tuer']) { mat[k].clippingPlanes = schnitt; mat[k].side = THREE.DoubleSide; }
 const kante = new THREE.LineBasicMaterial({ color: 0x8a8378, clippingPlanes: schnitt });
-const labels = new THREE.Group();
-scene.add(labels);
+const namenGruppe = new THREE.Group();
+scene.add(namenGruppe);
 
-function label(text, pos, klasse = 'mass', gruppe = labels) {
+function label(text, pos, klasse, gruppe) {
   const el = document.createElement('div');
   el.className = klasse;
   el.innerHTML = text;
@@ -165,7 +260,7 @@ function label(text, pos, klasse = 'mass', gruppe = labels) {
   return o;
 }
 const v3 = (x, y, h = 0) => new THREE.Vector3(x * M, h * M, y * M);
-const cmTxt = (c) => (c / 100).toFixed(2).replace('.', ',') + ' m';
+const cmTxt = (c) => komma(c / 100, 2) + ' m';
 
 function box(len, h, tief, mitte, winkel, material) {
   const geo = new THREE.BoxGeometry(len * M, h * M, tief * M);
@@ -179,20 +274,26 @@ function box(len, h, tief, mitte, winkel, material) {
 
 // ---------- Räume ----------
 const alle = new THREE.Box3();
-const info = [];
 const raumPolys = [];
+const raumInfo = []; // { name, fl, box, mitte:[x,y], masse:Group }
+const boeden = [];
 
-for (const r of W.raeume) {
+W.raeume.forEach((r, ri) => {
   const [ox, oy] = r.ursprung || [0, 0];
   const P = r.ecken.map(([x, y]) => [x + ox, y + oy]);
   raumPolys.push(P);
   const H = wert(r.hoehe, S.raumhoehe);
+  const masse = new THREE.Group();
+  scene.add(masse);
+  const mlabel = (text, pos, ann) => label(text, pos, 'mass' + (ann ? ' annahme' : ''), masse);
 
   const shape = new THREE.Shape(P.map(([x, y]) => new THREE.Vector2(x * M, y * M)));
   const bodenMat = r.bodenfarbe ? mat.boden.clone() : mat.boden;
   if (r.bodenfarbe) bodenMat.color.set(r.bodenfarbe);
   const boden = new THREE.Mesh(new THREE.ShapeGeometry(shape), bodenMat);
   boden.rotation.x = Math.PI / 2;
+  boden.userData.raum = ri;
+  boeden.push(boden);
   scene.add(boden);
 
   let fl = 0;
@@ -216,7 +317,6 @@ for (const r of W.raeume) {
     const winkel = -Math.atan2(uy, ux);
     const punkt = (s, n = 0) => [a[0] + ux * s + nx * n, a[1] + uy * s + ny * n];
 
-    // Wandstück als Prisma: innen s..e, außen an den Enden auf Gehrung
     const wandStueck = (s, e, y0, y1) => {
       const ia = punkt(s), ib = punkt(e);
       const oa = s <= 0 ? aussen[i] : punkt(s, T), ob = e >= L ? aussen[(i + 1) % N] : punkt(e, T);
@@ -260,19 +360,17 @@ for (const r of W.raeume) {
         scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat.linie));
       } else if (o.typ === 'fenster') {
         box(o.breite, oh.v, 2, v3(...punkt((s + e) / 2, T / 2), br.v + oh.v / 2), winkel, mat.glas);
-        // Grundriss-Symbol auf Schnitthöhe, damit auch hohe Fenster sichtbar sind
         fensterSymbole.push(box(o.breite, 3, T + 2, v3(...punkt((s + e) / 2, T / 2), 119.5), winkel, mat.fensterSchnitt));
       }
       const ann = oh.ann || br.ann || !!o.geschaetzt;
-      label(`${o.name} ${o.breite}${ann ? '' : ' × ' + oh.v}`, v3(...punkt((s + e) / 2, T + 55), 2),
-        'mass' + (ann ? ' annahme' : ''));
+      mlabel(`${o.name} ${o.breite}${ann ? '' : ' × ' + oh.v}`, v3(...punkt((s + e) / 2, T + 50), 2), ann);
     }
     teile.push([cur, L, 0, H.v]);
     for (const [s, e, y0, y1] of teile) {
       if (e - s < 0.5 || y1 - y0 < 0.5) continue;
       wandStueck(s, e, y0, y1);
     }
-    if (L >= 25) label(cmTxt(L), v3(...punkt(L / 2, T + 22), 2), 'mass' + ((r.geschaetzteWaende || []).includes(i) ? ' annahme' : ''));
+    if (L >= 25) mlabel(cmTxt(L), v3(...punkt(L / 2, T + 20), 2), (r.geschaetzteWaende || []).includes(i));
   });
 
   for (const ob of r.objekte || []) {
@@ -281,7 +379,6 @@ for (const r of W.raeume) {
     const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = uy, ny = -ux;
     const s = ob.abstand + ob.breite / 2;
     if (ob.typ === 'pfeiler') {
-      // Massiver Block an der Wand, raumhoch, wie die Wand selbst
       const n = -ob.tiefe / 2;
       box(ob.breite, H.v, ob.tiefe, v3(a[0] + ux * s + nx * n, a[1] + uy * s + ny * n, H.v / 2), -Math.atan2(uy, ux), mat.wand);
       fl -= (ob.breite * ob.tiefe) / 10000;
@@ -290,50 +387,166 @@ for (const r of W.raeume) {
     const n = -(ob.tiefe / 2 + 3);
     box(ob.breite, ob.hoehe, ob.tiefe, v3(a[0] + ux * s + nx * n, a[1] + uy * s + ny * n, ob.ueberBoden + ob.hoehe / 2),
       -Math.atan2(uy, ux), mat.heizung);
-    label(ob.name, v3(a[0] + ux * s - nx * 45, a[1] + uy * s - ny * 45, 2), 'mass' + (ob.annahme ? ' annahme' : ''));
+    mlabel(ob.name, v3(a[0] + ux * s - nx * 45, a[1] + uy * s - ny * 45, 2), !!ob.annahme);
   }
 
-  const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cy = P.reduce((s, p) => s + p[1], 0) / P.length;
-  label(`${r.name}<small>${fl.toFixed(1).replace('.', ',')} m² · Höhe ${cmTxt(H.v)}${H.ann ? ' (angen.)' : ''}</small>`,
-    v3(cx, cy, 5), 'raumname');
+  // Raumname in die Mitte der größten Fläche: Mittelpunkt der Bounding-Box, falls innen, sonst Eckenmittel
+  const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+  let cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  if (!imPoly(P, cx, cy)) { cx = xs.reduce((s, v) => s + v, 0) / N; cy = ys.reduce((s, v) => s + v, 0) / N; }
+  const nameLabel = label(`${r.name}<small>${komma(fl)} m²</small>`, v3(cx, cy, 5), 'raumname', namenGruppe);
+  const hoehe = `Höhe ${cmTxt(H.v)}${H.ann ? ' (angenommen)' : ''}`;
 
-  P.forEach(([x, y]) => { alle.expandByPoint(v3(x, y, 0)); alle.expandByPoint(v3(x, y, H.v)); });
-  info.push(`<b>${r.name}</b>: ${fl.toFixed(2).replace('.', ',')} m²`);
+  const rb = new THREE.Box3();
+  P.forEach(([x, y]) => { const p = v3(x, y, 0); alle.expandByPoint(p); rb.expandByPoint(p); });
+  rb.expandByScalar(T * M);
+  raumInfo.push({ name: r.name, fl, box: rb, mitte: [cx, cy], masse, nameLabel, hoehe });
+});
+alle.expandByScalar(T * M);
+
+function imPoly(P, x, y) {
+  let drin = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, yi] = P[i], [xj, yj] = P[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) drin = !drin;
+  }
+  return drin;
+}
+const innen = (x, y) => raumPolys.some((P) => imPoly(P, x, y));
+
+// ---------- Zustand: Fokus, Ansicht, Maße ----------
+let fokus = null;          // Raumindex oder null = alle
+let ansichtJetzt = 'oben'; // 'oben' | '3d'
+let masseAn = true, masseAlle = false;
+
+function beschriftung() {
+  raumInfo.forEach((ri, k) => {
+    ri.masse.visible = masseAn && (fokus === k || (fokus === null && masseAlle));
+    ri.nameLabel.visible = fokus !== k; // Name steht schon oben im Chip und läge sonst unter den Möbeln
+  });
+  $('t-masse').classList.toggle('an', masseAn);
 }
 
-$('info').innerHTML = info.join('<br>');
-for (const t of W.offen || []) { const li = document.createElement('li'); li.textContent = t; $('offen').querySelector('ul').append(li); }
-if (!(W.offen || []).length) $('offen').hidden = true;
+// Raumleiste
+const gesamt = raumInfo.reduce((s, r) => s + r.fl, 0);
+function chip(text, sub, idx) {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.innerHTML = `${text}<small>${sub}</small>`;
+  b.onclick = () => fokussieren(idx);
+  b.dataset.idx = idx ?? 'alle';
+  $('raeume').append(b);
+}
+chip('Alle', komma(gesamt) + ' m²', null);
+raumInfo.forEach((r, k) => chip(r.name, komma(r.fl) + ' m²', k));
+
+function fokussieren(idx, sanft = true) {
+  fokus = idx;
+  document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('aktiv', c.dataset.idx === String(idx ?? 'alle')));
+  document.querySelector('.chip.aktiv')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: sanft ? 'smooth' : 'auto' });
+  beschriftung();
+  kamera(sanft);
+  tipp(idx === null ? 'Raum antippen zum Hinzoomen' : '');
+  if (idx !== null && sanft) toast(`${raumInfo[idx].name} · ${komma(raumInfo[idx].fl)} m² · ${raumInfo[idx].hoehe}`);
+}
+
+// ---------- Kamera ----------
+let flug = null; // weicher Kameraflug
+function kamera(sanft = true) {
+  // Rand für die Maße außen an den Wänden mit einplanen
+  const b = (fokus === null ? alle : raumInfo[fokus].box).clone().expandByScalar(masseAn && fokus !== null ? 0.7 : 0.2);
+  const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  const oben = ansichtJetzt === 'oben';
+  camera.fov = oben ? 30 : 45;
+  camera.updateProjectionMatrix();
+  // freie Fläche zwischen Raumleiste und Daumenleiste
+  const frei = (innerHeight - randOben() - randUnten()) / innerHeight;
+  const v = (camera.fov * Math.PI) / 180 * frei, h = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+  let d;
+  if (oben) {
+    // Draufsicht: Breite und Tiefe getrennt einpassen
+    d = Math.max((s.z / 2) / Math.tan(v / 2), (s.x / 2) / Math.tan(h / 2)) * 1.05;
+  } else {
+    const r = Math.hypot(s.x, s.z) / 2;
+    d = (r / Math.sin(Math.min(v, h) / 2)) * 1.25;
+  }
+  const richtung = oben ? new THREE.Vector3(0, 1, 0.0001) : new THREE.Vector3(-0.32, 0.78, 0.72).normalize();
+  const ziel = new THREE.Vector3(c.x, 0, c.z);
+  const pos = ziel.clone().addScaledVector(richtung, d);
+  if (!sanft) { controls.target.copy(ziel); camera.position.copy(pos); controls.update(); return; }
+  flug = { t: 0, vonT: controls.target.clone(), vonP: camera.position.clone(), zuT: ziel, zuP: pos };
+}
+function randOben() { return $('raeume').offsetHeight; }
+function randUnten() { return 140; } // Platz für Daumen- bzw. Werkzeugleiste, fest, damit nichts springt
+
+function ansicht(art) {
+  ansichtJetzt = art;
+  const t = $('t-ansicht');
+  t.querySelector('span').textContent = art === 'oben' ? '3D' : 'Plan';
+  kamera();
+}
+$('t-ansicht').onclick = () => ansicht(ansichtJetzt === 'oben' ? '3d' : 'oben');
+$('t-masse').onclick = () => { masseAn = !masseAn; beschriftung(); kamera(); toast(masseAn ? 'Maße an' : 'Maße aus'); };
+
+// ---------- Blätter ----------
+function blatt(id) {
+  document.querySelectorAll('.blatt').forEach((b) => (b.hidden = b.id !== id));
+  $('schleier').hidden = !id;
+}
+document.querySelectorAll('[data-zu]').forEach((b) => (b.onclick = () => blatt(null)));
+// Blatt am Griff/Kopf nach unten wischen = schließen
+document.querySelectorAll('.blatt').forEach((bl) => {
+  let y0 = null;
+  const kopf = [bl.querySelector('.griff'), bl.querySelector('header')];
+  kopf.forEach((k) => k.addEventListener('pointerdown', (e) => { y0 = e.clientY; bl.style.transition = 'none'; }));
+  addEventListener('pointermove', (e) => { if (y0 != null) bl.style.transform = `translateX(-50%) translateY(${Math.max(0, e.clientY - y0)}px)`; });
+  addEventListener('pointerup', (e) => {
+    if (y0 == null) return;
+    const weg = e.clientY - y0 > 70;
+    y0 = null; bl.style.transform = '';
+    if (weg) blatt(null);
+  });
+});
+$('schleier').onclick = () => blatt(null);
+$('t-mehr').onclick = () => blatt('b-mehr');
+$('t-moebel').onclick = () => {
+  $('b-moebel-ziel').textContent = 'Kommt in: ' + (fokus === null ? 'Bildmitte' : raumInfo[fokus].name) + ' – danach mit dem Finger verschieben.';
+  blatt('b-moebel');
+};
+$('voll').onchange = (e) => { renderer.localClippingEnabled = !e.target.checked; fensterSymbole.forEach((f) => (f.visible = !e.target.checked)); };
+$('masse-alle').onchange = (e) => { masseAlle = e.target.checked; beschriftung(); };
+for (const t of W.offen || []) { const li = document.createElement('li'); li.textContent = t; $('offen').append(li); }
+if (!(W.offen || []).length) $('offen-block').hidden = true;
+
+function toast(t, aktion) {
+  const el = $('toast');
+  el.textContent = t;
+  if (aktion) {
+    const b = document.createElement('button');
+    b.textContent = aktion.text;
+    b.className = 'toast-knopf';
+    b.onclick = () => { aktion.tun(); el.hidden = true; };
+    el.append(b);
+  }
+  el.hidden = false; clearTimeout(toast.z); toast.z = setTimeout(() => (el.hidden = true), aktion ? 5000 : 1800);
+}
+function tipp(t) { $('tipp').textContent = t; $('tipp').hidden = !t || !$('werkzeug').hidden; }
 
 // ---------- Möbel ----------
 const VORLAGEN = [
   ['Sofa', 220, 95, 85, '#6b7a8f'], ['Ecksofa', 260, 180, 85, '#6b7a8f'], ['Sessel', 85, 85, 90, '#8f7a6b'],
   ['Couchtisch', 110, 60, 45, '#9c7b55'], ['TV-Board', 180, 40, 50, '#5b4a3a'], ['Regal', 80, 35, 190, '#b89b72'],
   ['Esstisch', 140, 80, 75, '#9c7b55'], ['Stuhl', 45, 50, 90, '#555555'], ['Schreibtisch', 140, 70, 75, '#a08060'],
-  ['Bett 160', 160, 200, 45, '#d9d2c5'], ['Kleiderschrank', 200, 60, 220, '#e8e4dc'], ['Kommode', 100, 45, 85, '#b89b72'],
+  ['Bett 90', 90, 200, 45, '#d9d2c5'], ['Bett 140', 140, 200, 45, '#d9d2c5'], ['Bett 160', 160, 200, 45, '#d9d2c5'],
+  ['Kleiderschrank', 200, 60, 220, '#e8e4dc'], ['Kommode', 100, 45, 85, '#b89b72'], ['Nachttisch', 45, 40, 50, '#b89b72'],
   ['Teppich', 160, 230, 1, '#9aa5a0'], ['Pflanze', 40, 40, 120, '#4f7a4a'],
 ];
 const SPEICHER = 'neue-wohnung-moebel';
 const moebelGruppe = new THREE.Group(), moebelLabels = new THREE.Group();
-scene.add(moebelGruppe); labels.add(moebelLabels);
+scene.add(moebelGruppe, moebelLabels);
 let moebel = [], gewaehlt = null, naechsteId = 1;
-const objekte = new Map(); // id → { mesh, label }
+const objekte = new Map(); // id → { mesh, lab, kanten }
 
-const mitteRaum = (() => {
-  const P = raumPolys[0];
-  return [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length];
-})();
-
-function innen(x, y) {
-  return raumPolys.some((P) => {
-    let drin = false;
-    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-      const [xi, yi] = P[i], [xj, yj] = P[j];
-      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) drin = !drin;
-    }
-    return drin;
-  });
-}
 function ecken(m) {
   const th = (m.rot * Math.PI) / 180, c = Math.cos(th), s = Math.sin(th);
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
@@ -341,29 +554,34 @@ function ecken(m) {
     return [m.x + lx * c + lz * s, m.y - lx * s + lz * c];
   });
 }
+const steht = (m) => ecken(m).every(([x, y]) => innen(x, y));
 
 function zeichnen(m) {
   let o = objekte.get(m.id);
   if (!o) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.7 }));
     mesh.userData.id = m.id;
-    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: 0x222222 })));
+    const kanten = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: 0x222222 }));
+    mesh.add(kanten);
     moebelGruppe.add(mesh);
     const lab = label('', new THREE.Vector3(), 'moebel-label', moebelLabels);
-    o = { mesh, lab };
+    o = { mesh, lab, kanten };
     objekte.set(m.id, o);
   }
-  const h = Math.max(m.h, 1);
+  const h = Math.max(m.h, 1), ok = steht(m), sel = m.id === gewaehlt;
   o.mesh.scale.set(m.b * M, h * M, m.t * M);
   o.mesh.position.set(m.x * M, (h / 2) * M, m.y * M);
   o.mesh.rotation.y = (m.rot * Math.PI) / 180;
   o.mesh.material.color.set(m.farbe);
-  o.mesh.material.emissive.set(m.id === gewaehlt ? 0x2a5bd7 : 0x000000);
-  o.mesh.material.emissiveIntensity = 0.45;
-  const fehler = !ecken(m).every(([x, y]) => innen(x, y));
-  o.lab.element.className = 'moebel-label' + (fehler ? ' fehler' : '');
+  o.mesh.material.emissive.set(sel ? 0x2a5bd7 : ok ? 0x000000 : 0xb91c1c);
+  o.mesh.material.emissiveIntensity = sel ? 0.45 : 0.35;
+  o.kanten.material.color.set(ok ? (sel ? 0x2a5bd7 : 0x222222) : 0xb91c1c);
+  // Möbelname nur beim ausgewählten, sonst überlappt alles
+  o.lab.visible = sel;
+  o.lab.element.className = 'moebel-label' + (ok ? '' : ' fehler');
   o.lab.element.textContent = `${m.name} ${m.b}×${m.t}`;
-  o.lab.position.set(m.x * M, (h + 8) * M, m.y * M);
+  o.lab.position.set(m.x * M, (h + 10) * M, m.y * M);
+  if (sel) werkzeugZeigen(m, ok);
 }
 function entfernen(id) {
   const o = objekte.get(id);
@@ -373,9 +591,17 @@ function entfernen(id) {
 }
 const finde = (id) => moebel.find((m) => m.id === id);
 
+function startPunkt() {
+  if (fokus !== null) return raumInfo[fokus].mitte;
+  // Bildmitte auf den Boden projizieren
+  ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const p = bodenPunkt();
+  return p ? [p.x / M, p.z / M] : raumInfo[0].mitte;
+}
 function hinzufuegen(d) {
-  const m = { id: naechsteId++, name: d.name, b: +d.b, t: +d.t, h: +d.h, x: d.x ?? Math.round(mitteRaum[0]),
-    y: d.y ?? Math.round(mitteRaum[1]), rot: +(d.rot || 0), farbe: d.farbe || '#a08060' };
+  const [sx, sy] = d.x == null ? startPunkt() : [d.x, d.y];
+  const m = { id: naechsteId++, name: d.name, b: +d.b, t: +d.t, h: +d.h, x: Math.round(sx), y: Math.round(sy),
+    rot: +(d.rot || 0), farbe: d.farbe || '#a08060' };
   moebel.push(m);
   zeichnen(m);
   return m;
@@ -388,7 +614,6 @@ function speichern() {
   const kurz = moebel.map((m) => [m.name, m.b, m.t, m.h, m.x, m.y, m.rot, m.farbe]);
   try { localStorage.setItem(SPEICHER, JSON.stringify(kurz)); } catch {}
   history.replaceState(null, '', location.pathname + location.search + (kurz.length ? '#m=' + kodieren(kurz) : ''));
-  $('info').innerHTML = info.join('<br>') + (moebel.length ? `<br><span class="hint">${moebel.length} Möbel</span>` : '');
 }
 function laden() {
   let kurz = null;
@@ -400,16 +625,22 @@ function laden() {
   speichern();
 }
 
-// Auswahl-Panel
-const felder = { name: 'a-name', b: 'a-b', t: 'a-t', h: 'a-h', rot: 'a-rot', farbe: 'a-farbe' };
+// Auswahl + Werkzeugleiste
+function werkzeugZeigen(m, ok) {
+  $('w-name').textContent = m.name;
+  $('w-mass').innerHTML = ok ? `${m.b} × ${m.t} cm` : '<span class="warn">steht in der Wand</span>';
+}
 function waehlen(id) {
   const vorher = gewaehlt;
   gewaehlt = id;
   for (const v of [vorher, id]) { const m = finde(v); if (m) zeichnen(m); }
-  $('auswahl').hidden = id == null;
-  zeigeAuswahl();
+  $('werkzeug').hidden = id == null;
+  $('leiste').hidden = id != null;
+  tipp(id != null ? '' : fokus === null ? 'Raum antippen zum Hinzoomen' : '');
+  felderFuellen();
 }
-function zeigeAuswahl() {
+const felder = { name: 'a-name', b: 'a-b', t: 'a-t', h: 'a-h', rot: 'a-rot', farbe: 'a-farbe' };
+function felderFuellen() {
   const m = finde(gewaehlt);
   if (!m) return;
   for (const [k, el] of Object.entries(felder)) if (document.activeElement !== $(el)) $(el).value = m[k];
@@ -425,30 +656,49 @@ for (const [k, el] of Object.entries(felder)) {
     speichern();
   });
 }
-const drehen = (d) => { const m = finde(gewaehlt); if (m) { m.rot = (((m.rot + d) % 360) + 360) % 360; zeichnen(m); zeigeAuswahl(); speichern(); } };
-$('a-links').onclick = () => drehen(90);
-$('a-rechts').onclick = () => drehen(-90);
-$('a-kopie').onclick = () => {
+const drehen = (d) => { const m = finde(gewaehlt); if (m) { m.rot = (((m.rot + d) % 360) + 360) % 360; zeichnen(m); felderFuellen(); speichern(); } };
+$('w-links').onclick = () => drehen(90);
+$('w-rechts').onclick = () => drehen(-90);
+$('w-groesse').onclick = () => { felderFuellen(); blatt('b-groesse'); };
+$('w-kopie').onclick = () => {
   const m = finde(gewaehlt);
   if (!m) return;
-  const k = hinzufuegen({ ...m, x: m.x + 20, y: m.y + 20 });
-  waehlen(k.id); speichern();
+  const k = hinzufuegen({ ...m, x: m.x + 25, y: m.y + 25 });
+  waehlen(k.id); speichern(); toast('Kopie erstellt');
 };
-$('a-weg').onclick = () => { if (gewaehlt != null) { entfernen(gewaehlt); speichern(); } };
+$('w-weg').onclick = () => {
+  const m = finde(gewaehlt);
+  if (!m) return;
+  entfernen(m.id); speichern();
+  toast(`${m.name} gelöscht`, { text: 'Rückgängig', tun: () => { const k = hinzufuegen({ ...m }); waehlen(k.id); speichern(); } });
+};
+$('w-fertig').onclick = () => waehlen(null);
 
 for (const [name, b, t, h, farbe] of VORLAGEN) {
   const btn = document.createElement('button');
-  btn.textContent = name;
-  btn.title = `${b} × ${t} × ${h} cm`;
-  btn.onclick = () => { const m = hinzufuegen({ name, b, t, h, farbe }); waehlen(m.id); speichern(); };
+  btn.className = 'kachel';
+  btn.innerHTML = `<i style="background:${farbe}"></i>${name}<small>${b} × ${t}</small>`;
+  btn.onclick = () => neuesMoebel({ name, b, t, h, farbe });
   $('vorlagen').append(btn);
+}
+function neuesMoebel(d) {
+  if (fokus === null) {
+    // in den Raum unter der Bildmitte, sonst ersten Raum
+    ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+    const hit = ray.intersectObjects(boeden, false)[0];
+    fokussieren(hit ? hit.object.userData.raum : 0);
+  }
+  const m = hinzufuegen(d);
+  blatt(null);
+  waehlen(m.id);
+  speichern();
+  toast(`${m.name} hinzugefügt – mit dem Finger verschieben`);
 }
 $('neu').onsubmit = (e) => {
   e.preventDefault();
-  const m = hinzufuegen({ name: $('n-name').value || 'Möbel', b: $('n-b').value || 100, t: $('n-t').value || 50, h: $('n-h').value || 80 });
-  waehlen(m.id); speichern();
+  document.activeElement.blur();
+  neuesMoebel({ name: $('n-name').value || 'Möbel', b: $('n-b').value || 100, t: $('n-t').value || 50, h: $('n-h').value || 80 });
 };
-function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toast.z); toast.z = setTimeout(() => ($('toast').hidden = true), 2200); }
 $('teilen').onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); toast('Link kopiert'); }
   catch { prompt('Link kopieren:', location.href); }
@@ -456,16 +706,17 @@ $('teilen').onclick = async () => {
 $('leeren').onclick = () => {
   if (!moebel.length || !confirm(`Alle ${moebel.length} Möbel entfernen?`)) return;
   [...moebel].forEach((m) => entfernen(m.id));
-  speichern();
+  speichern(); blatt(null);
 };
 addEventListener('keydown', (e) => {
-  if (gewaehlt == null || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'Escape') { blatt(null); waehlen(null); return; }
+  if (gewaehlt == null) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { entfernen(gewaehlt); speichern(); }
   else if (e.key === 'r' || e.key === 'R') drehen(e.shiftKey ? 90 : -90);
-  else if (e.key === 'Escape') waehlen(null);
 });
 
-// Ziehen auf dem Boden
+// ---------- Tippen & Ziehen ----------
 const ray = new THREE.Raycaster(), maus = new THREE.Vector2(), bodenEbene = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const cv = renderer.domElement;
 function strahl(e) {
@@ -474,75 +725,102 @@ function strahl(e) {
   ray.setFromCamera(maus, camera);
 }
 const bodenPunkt = () => { const p = new THREE.Vector3(); return ray.ray.intersectPlane(bodenEbene, p) ? p : null; };
-let zug = null, start = null;
-cv.addEventListener('pointerdown', (e) => {
-  start = { x: e.clientX, y: e.clientY };
-  if (e.button !== 0) return;
+// Treffer mit etwas Toleranz: erst exakt, sonst nächstes Möbel in ~20 px Umkreis
+function moebelUnter(e) {
   strahl(e);
   const hit = ray.intersectObjects(moebelGruppe.children, false)[0];
-  if (!hit) return;
-  const m = finde(hit.object.userData.id), p = bodenPunkt();
-  if (!m || !p) return;
-  waehlen(m.id);
-  zug = { id: m.id, dx: m.x - p.x / M, dy: m.y - p.z / M, pid: e.pointerId };
-  controls.enabled = false;
-  cv.setPointerCapture(e.pointerId);
-  e.stopImmediatePropagation();
+  if (hit) return finde(hit.object.userData.id);
+  const r = cv.getBoundingClientRect();
+  let best = null, bestD = 22;
+  for (const m of moebel) {
+    const p = new THREE.Vector3(m.x * M, (m.h / 2) * M, m.y * M).project(camera);
+    const sx = ((p.x + 1) / 2) * r.width + r.left, sy = ((1 - p.y) / 2) * r.height + r.top;
+    const d = Math.hypot(sx - e.clientX, sy - e.clientY);
+    if (d < bestD) { best = m; bestD = d; }
+  }
+  return best;
+}
+const finger = new Set();
+let zug = null, start = null;
+// Regeln: Möbel antippen = auswählen. Ziehen nur am bereits ausgewählten Möbel, erst ab 8 px.
+// OrbitControls bekommt jeden Pointer mit, damit Zwei-Finger-Gesten immer sauber starten.
+cv.addEventListener('pointerdown', (e) => {
+  finger.add(e.pointerId);
+  if (finger.size > 1) { if (zug) { zug = null; controls.enabled = true; } start = null; return; }
+  if (e.button !== 0) return;
+  const m = moebelUnter(e);
+  start = { x: e.clientX, y: e.clientY, id: m?.id ?? null };
+  if (!m || m.id !== gewaehlt) return;
+  strahl(e);
+  const p = bodenPunkt();
+  if (p) zug = { id: m.id, dx: m.x - p.x / M, dy: m.y - p.z / M, pid: e.pointerId, aktiv: false };
 }, { capture: true });
+// läuft nach OrbitControls: Pointer ist registriert, Kamera bleibt aber still, solange ein Möbel gezogen wird
+cv.addEventListener('pointerdown', () => { if (zug) controls.enabled = false; });
 cv.addEventListener('pointermove', (e) => {
   if (!zug || e.pointerId !== zug.pid) return;
+  if (!zug.aktiv && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
+  zug.aktiv = true;
   strahl(e);
   const p = bodenPunkt(), m = finde(zug.id);
   if (!p || !m) return;
   m.x = Math.round(p.x / M + zug.dx); m.y = Math.round(p.z / M + zug.dy);
   zeichnen(m);
-  e.stopImmediatePropagation();
 }, { capture: true });
 const loslassen = (e) => {
-  if (zug) { zug = null; controls.enabled = true; speichern(); e.stopImmediatePropagation(); start = null; return; }
-  if (start && e.type === 'pointerup' && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) {
-    strahl(e);
-    if (!ray.intersectObjects(moebelGruppe.children, false).length) waehlen(null);
+  finger.delete(e.pointerId);
+  if (zug && e.pointerId === zug.pid) {
+    const bewegt = zug.aktiv;
+    zug = null; controls.enabled = true;
+    if (bewegt) { speichern(); start = null; return; }
+  }
+  if (start && e.type === 'pointerup' && finger.size === 0 && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 10) {
+    if (start.id != null) waehlen(start.id);
+    else if (gewaehlt != null) waehlen(null);
+    else { // Tippen auf einen Raum → hinzoomen
+      strahl(e);
+      const hit = ray.intersectObjects(boeden, false)[0];
+      if (hit && hit.object.userData.raum !== fokus) fokussieren(hit.object.userData.raum);
+    }
   }
   start = null;
 };
 cv.addEventListener('pointerup', loslassen, { capture: true });
 cv.addEventListener('pointercancel', loslassen, { capture: true });
 
-// ---------- Kamera & Bedienung ----------
-const mitte = alle.getCenter(new THREE.Vector3());
-const groesse = alle.getSize(new THREE.Vector3()).length();
-let ansichtJetzt = '3d';
-function ansicht(art) {
-  ansichtJetzt = art;
-  const f = Math.max(1, 1.1 / camera.aspect);
-  controls.target.copy(mitte).setY(0);
-  camera.fov = art === 'oben' ? 12 : 45;
-  camera.updateProjectionMatrix();
-  if (art === 'oben') camera.position.set(mitte.x, groesse * 5.5 * f, mitte.z + 0.001);
-  else camera.position.set(mitte.x - groesse * 0.45 * f, groesse * 0.95 * f, mitte.z + groesse * 0.95 * f);
-  controls.update();
-  document.querySelectorAll('[data-ansicht]').forEach((b) => b.classList.toggle('aktiv', b.dataset.ansicht === art));
-}
-document.querySelectorAll('[data-ansicht]').forEach((b) => (b.onclick = () => ansicht(b.dataset.ansicht)));
-$('masse').onchange = (e) => { labels.visible = e.target.checked; };
-$('voll').onchange = (e) => { renderer.localClippingEnabled = !e.target.checked; fensterSymbole.forEach((f) => (f.visible = !e.target.checked)); };
-if (matchMedia('(max-width: 600px)').matches) $('haupt').open = false;
-
+// ---------- Start ----------
 function groessen() {
   camera.aspect = innerWidth / innerHeight;
-  // Auf breiten Bildschirmen Bildmitte rechts neben das Menü schieben
-  const off = innerWidth > 700 ? ($('panel').offsetWidth + 12) / 2 : 0;
-  if (off) camera.setViewOffset(innerWidth, innerHeight, -off, 0, innerWidth, innerHeight); else camera.clearViewOffset();
+  // Bildmitte zwischen Raumleiste und Daumenleiste legen
+  const dy = (randUnten() - randOben()) / 2;
+  camera.setViewOffset(innerWidth, innerHeight, 0, dy, innerWidth, innerHeight);
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   labelR.setSize(innerWidth, innerHeight);
 }
-addEventListener('resize', groessen);
+let breiteVorher = innerWidth;
+addEventListener('resize', () => { groessen(); if (innerWidth !== breiteVorher) { breiteVorher = innerWidth; kamera(false); } });
 groessen();
 laden();
-ansicht(new URLSearchParams(location.search).get('ansicht') || '3d');
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); });
+const q = new URLSearchParams(location.search);
+ansichtJetzt = q.get('ansicht') === '3d' ? '3d' : 'oben';
+$('t-ansicht').querySelector('span').textContent = ansichtJetzt === 'oben' ? '3D' : 'Plan';
+const startRaum = raumInfo.findIndex((r) => r.name.toLowerCase() === (q.get('raum') || '').toLowerCase());
+fokussieren(startRaum >= 0 ? startRaum : null, false);
+
+const glatt = (t) => t * t * (3 - 2 * t);
+renderer.setAnimationLoop(() => {
+  if (flug) {
+    flug.t = Math.min(1, flug.t + 0.06);
+    const k = glatt(flug.t);
+    controls.target.lerpVectors(flug.vonT, flug.zuT, k);
+    camera.position.lerpVectors(flug.vonP, flug.zuP, k);
+    if (flug.t >= 1) flug = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  labelR.render(scene, camera);
+});
 window.fertig = true;
 </script>
 </body>
