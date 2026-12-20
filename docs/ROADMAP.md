@@ -36,3 +36,4 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 - Lage der Räume aus der Flur-Skizze: Türanschläge und Fensterseite gegenprüfen (Wohnzimmer und Amir 90° gedreht, Fenster beide nach Osten). Amir und Wohnzimmer liegen Wand an Wand (Belkis).
 - Möbel als echte Formen (Ecksofa L, Sofa mit Lehne, Bett mit Matratze, runde Teppiche/Tische) statt Klötzen. Katalog nach Räumen sortiert; Form und Seite stehen mit im Link.
 - Küche = Küchenzeile 160 × 60 in der Einbuchtung im Flur (Belkis), fest eingebaut als Objekt `kueche`.
+- Flur-Fotos mit Blickrichtung sind Gold: Foto aus Amirs Tür + Foto vom Eingang haben Durchgang, Gang (135 × 145) und Eingang eindeutig gemacht. Nachgemessene Abstände immer gegen beide Räume prüfen (Amir-Tür 45…142 unter dem Durchgang).

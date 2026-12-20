@@ -94,7 +94,8 @@ window.WOHNUNG = {
       geschaetzteWaende: [0, 3],
       oeffnungen: [
         { typ: "fenster", name: "Fenster", wand: 0, abstand: 90, breite: 100, hoehe: 125, bruestung: 95, geschaetzt: true },
-        // 44 von links, 97 breit; Anschlag rechts (Blatt steht in der Skizze rechts), öffnet nach innen
+        // 44 von der Ecke zum Wohnzimmer, 97 breit, öffnet nach innen, Flügel zur Gang-Rückwand (Fotos).
+        // Gegenprobe Flur: Tür beginnt 45 und endet 142 unter dem Durchgang (gemessen 142) ✓
         { typ: "tuer", name: "Tür", wand: 2, abstand: 131, breite: 97, hoehe: null, oeffnet: "innen", anschlag: "anfang" },
       ],
       objekte: [
@@ -105,33 +106,35 @@ window.WOHNUNG = {
     {
       id: "flur",
       name: "Flur",
-      quelle: ["docs/skizze-flur.jpg", "docs/foto-flur-1.jpg"],
+      quelle: ["docs/skizze-flur.jpg", "docs/foto-flur-1.jpg", "docs/foto-flur-2.jpg"],
       hoehe: null,
       ursprung: [0, 0],
       // ALLES GESCHÄTZT aus der Skizze, Maßstab über die 97-cm-Türen (≈ 1,5 px/cm). Nachmessen siehe "offen".
       ecken: [
         [0, 0],     // 0  Ecke oben links (beim WC)
         [460, 0],   // 1  oben rechts
-        [460, 149], // 2  rechte Wand nach der Wohnzimmertür (Ende Wohnzimmer)
-        [442, 149], // 3  Vorsprung in den Flur
-        [442, 182], // 4
-        [473, 182], // 5  rechte Wand Gang (Amir)
-        [473, 360], // 6  Gang unten rechts
-        [330, 360], // 7  Gang unten links
-        [330, 205], // 8  linke Gangwand (Doppellinie in der Skizze)
-        [349, 205], // 9  Mauerstück
-        [349, 163], // 10
-        [160, 163], // 11 Einbuchtung Küche, so breit wie die Küchenzeile (160, gemessen)
+        [460, 136], // 2  Ende rechte Wand, kurz nach der Wohnzimmertür
+        [450, 136], // 3  Durchgang: rechter Mauervorsprung
+        [450, 148], // 4  Durchgang liegt in der Flucht der Wand Wohnzimmer/Amir
+        [473, 148], // 5  Gang rechts (Amir-Tür 45…142 unter dem Durchgang)
+        [473, 293], // 6  Gang unten rechts (Gang 145 lang, gemessen)
+        [338, 293], // 7  Gang unten links (Gang 135 breit, gemessen)
+        [338, 148], // 8  linke Gangwand
+        [361, 148], // 9  Durchgang: linker Mauervorsprung, gleich breit wie rechts (Belkis)
+        [361, 136], // 10
+        [160, 136], // 11 Flurwand bis zur Küchen-Einbuchtung
         [160, 280], // 12
         [0, 280],   // 13 Rückwand Küche
       ],
       // Wand 12 = Rückwand der Küchenzeile (160, gemessen). Übrige Wände aus der Skizze geschätzt.
-      geschaetzteWaende: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13],
+      geschaetzteWaende: [0, 1, 2, 3, 4, 8, 9, 10, 11, 13],
       oeffnungen: [
         { typ: "tuer", name: "WC", wand: 0, abstand: 5, breite: 80, hoehe: null, oeffnet: "aussen", anschlag: "ende", geschaetzt: true },
         { typ: "durchgang", name: "Alia", wand: 0, abstand: 330, breite: 97 },
         { typ: "durchgang", name: "Wohnzimmer", wand: 1, abstand: 30, breite: 97 },
-        { typ: "durchgang", name: "Amir", wand: 5, abstand: 11, breite: 97 },
+        // Wohnungseingang am Ende des Gangs (Belkis, Foto 2). Breite und Lage geschätzt, Flügel links (Westen), öffnet nach innen
+        { typ: "tuer", name: "Eingang", wand: 6, abstand: 19, breite: 97, hoehe: null, oeffnet: "innen", anschlag: "ende", geschaetzt: true },
+        { typ: "durchgang", name: "Amir", wand: 5, abstand: 45, breite: 97 }, // endet 142 unter dem Durchgang (gemessen)
       ],
       objekte: [
         // Küchenzeile in der Einbuchtung: 160 lang, 60 tief, 3 Schränke. Von vorn gesehen links Spüle, rechts Kochfeld mit 2 Platten.
@@ -160,9 +163,8 @@ window.WOHNUNG = {
     "Flur B: Breite links, von der oberen Wand bis zur Küche",
     "Flur C: oben – linke Ecke bis WC-Tür, WC-Tür breit, linke Ecke bis Alia-Tür",
     "Flur D: rechte Wand – obere Ecke bis Wohnzimmertür, Tür bis zum Vorsprung",
-    "Flur E: Vorsprung rechts – wie breit, wie tief",
-    "Flur F: Gang zu Amir – Breite, Länge, Abstand Vorsprung bis Amir-Tür",
-    "Flur G: Mauerstück zwischen Küche und Gang – Breite und Tiefe",
+    "Flur E: Durchgang zum Gang – Breite von Rahmen zu Rahmen (angenommen 89)",
+    "Flur F: Eingangstür – Breite und Abstand zur rechten Ecke (Seite Amir)",
     "Flur H: Doppellinie links im Gang – Wohnungstür, Schrank oder Garderobe? Breite",
     "Küche: wie tief ist die Einbuchtung (von der Küchenfront bis zum Flur)?",
     "WC: Wände rundherum, Tür geht nach innen oder außen auf?",
