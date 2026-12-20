@@ -44,6 +44,37 @@ window.WOHNUNG = {
         { typ: "heizung", name: "Heizung", wand: 0, abstand: 135, breite: 105, hoehe: 60, tiefe: 10, ueberBoden: 12, annahme: true },
       ],
     },
+    {
+      id: "alia",
+      name: "Alia",
+      quelle: ["docs/skizze-alia.jpg", "docs/foto-alia-1.jpg", "docs/foto-alia-2.jpg", "docs/foto-alia-3.jpg"],
+      hoehe: null,
+      ursprung: [500, 0], // Lage noch unbekannt → vorläufig 1,15 m östlich vom Wohnzimmer, bis der Flur da ist
+      ecken: [
+        [0, 0],     // A  oben links (Fensterwand)
+        [123, 0],   // B  Pfeiler-Anfang
+        [123, 15],  // C  Pfeiler springt vor (Tiefe 15 = Annahme)
+        [166, 15],  // D  Pfeiler 43 breit
+        [166, 0],   // E
+        [347, 0],   // F  oben rechts
+        [347, 262], // G  unten rechts
+        [0, 262],   // H  unten links (Höhe links = Annahme wie rechts)
+      ],
+      // Wand 0 A→B 123 · 1 B→C Pfeiler · 2 C→D 43 · 3 D→E Pfeiler · 4 E→F 181 (26 | 123 | 32)
+      // 5 F→G 262 · 6 G→H Türwand (gemessen 116 | 97 | 130 = 343, oben 347) · 7 H→A
+      geschaetzteWaende: [1, 3, 6, 7],
+      oeffnungen: [
+        // Skizze: 6 | 78 Fenster | 42 = 126, Gesamtmaß aber 1,23 → Fenster ab 6, Rest 39.
+        // Fotos: beide Fenster sitzen hoch (Souterrain), Höhe/Brüstung geschätzt.
+        { typ: "fenster", name: "Fenster klein", wand: 0, abstand: 6, breite: 78, hoehe: 55, bruestung: 150, geschaetzt: true },
+        { typ: "fenster", name: "Fenster", wand: 4, abstand: 26, breite: 123, hoehe: 60, bruestung: 150, geschaetzt: true },
+        { typ: "tuer", name: "Tür", wand: 6, abstand: 120, breite: 97, hoehe: null,
+          oeffnet: "innen", anschlag: "ende" }, // Anschlag links (vom Flur aus)
+      ],
+      objekte: [
+        { typ: "heizung", name: "Heizung", wand: 0, abstand: 20, breite: 50, hoehe: 75, tiefe: 10, ueberBoden: 12, annahme: true },
+      ],
+    },
   ],
 
   moebel: [], // Grundausstattung: [name, breite, tiefe, höhe, x, y, drehung°, farbe]
@@ -55,5 +86,13 @@ window.WOHNUNG = {
     "Wohnzimmer: Türhöhe",
     "Wohnzimmer: 2,60 + 1,27 = 3,87, Fensterwand aber 3,85 → eine Seite nachmessen",
     "Wandstärke (in der Türlaibung messen)",
+    "Alia: Raumhöhe",
+    "Alia: Pfeiler – wie weit springt er vor? (angenommen 15 cm)",
+    "Alia: Fensterwand oben 123 + 43 + 181 = 347, Türwand unten 130 + 97 + 116 = 343 → eine Seite nachmessen",
+    "Alia: links 6 + 78 + 42 = 126, Gesamtmaß aber 1,23",
+    "Alia: linke Wand (angenommen 2,62 wie rechts)",
+    "Alia: beide Fenster – Höhe + Brüstung",
+    "Alia: Heizung – Breite, Höhe",
+    "Lage von Alia zum Wohnzimmer → kommt mit dem Flur",
   ],
 };

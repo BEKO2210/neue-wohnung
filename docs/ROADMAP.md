@@ -11,6 +11,8 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 
 ## Räume
 - [x] Wohnzimmer – 12,6 m², L-Form, Skizze + 2 Fotos (2026-12-20)
+- [x] Alia – 9,0 m², Pfeiler an der Fensterwand, hohe Fenster, Skizze + 3 Fotos (2026-12-20); Lage noch offen
+- [ ] Flur (verbindet alles, braucht Wandstärke)
 - [ ] Weitere Räume
 
 ## Abnahmekriterien
@@ -20,3 +22,5 @@ Daten: `wohnung.js` (cm, Grundriss x→Ost, y→Süd, Norden = Wohnzimmer-Fenste
 ## Genom (Gelerntes, wird nie gelöscht)
 - Skizzen-Teilmaße an einer Wand sind Wand | Fenster | Wand, nicht automatisch mehrere Fenster → Fotos zum Gegenprüfen anfordern (Wohnzimmer: „1,25 / 1,25“ war Wand + ein Fenster).
 - Kleine Summenfehler (2 cm) offen ausweisen statt stillschweigend glätten.
+- Fotos klären Fensterhöhen: Alia hat hohe Souterrain-Fenster. Geschätzte Werte im Datensatz mit `geschaetzt: true` markieren, damit sie orange bleiben.
+- Raumlage erst über den Flur festlegen. Bis dahin liegen die Räume nebeneinander, ohne Behauptung zur echten Lage.

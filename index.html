@@ -235,7 +235,7 @@ for (const r of W.raeume) {
       } else if (o.typ === 'fenster') {
         box(o.breite, oh.v, 2, v3(...punkt((s + e) / 2, T / 2), br.v + oh.v / 2), winkel, mat.glas);
       }
-      const ann = oh.ann || br.ann;
+      const ann = oh.ann || br.ann || !!o.geschaetzt;
       label(`${o.name} ${o.breite}${ann ? '' : ' × ' + oh.v}`, v3(...punkt((s + e) / 2, T + 55), 2),
         'mass' + (ann ? ' annahme' : ''));
     }
@@ -244,7 +244,7 @@ for (const r of W.raeume) {
       if (e - s < 0.5 || y1 - y0 < 0.5) continue;
       box(e - s, y1 - y0, T, v3(...punkt((s + e) / 2, T / 2), (y0 + y1) / 2), winkel, mat.wand);
     }
-    label(cmTxt(L), v3(...punkt(L / 2, T + 22), 2));
+    if (L >= 25) label(cmTxt(L), v3(...punkt(L / 2, T + 22), 2), 'mass' + ((r.geschaetzteWaende || []).includes(i) ? ' annahme' : ''));
   });
 
   for (const ob of r.objekte || []) {
@@ -495,6 +495,9 @@ if (matchMedia('(max-width: 600px)').matches) $('haupt').open = false;
 
 function groessen() {
   camera.aspect = innerWidth / innerHeight;
+  // Auf breiten Bildschirmen Bildmitte rechts neben das Menü schieben
+  const off = innerWidth > 700 ? ($('panel').offsetWidth + 12) / 2 : 0;
+  if (off) camera.setViewOffset(innerWidth, innerHeight, -off, 0, innerWidth, innerHeight); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   labelR.setSize(innerWidth, innerHeight);
